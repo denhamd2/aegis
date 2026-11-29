@@ -219,6 +219,7 @@ enum class Beat
     Finisher,
     LiveCount,
     MajorPropContact,
+    LadderTopPose,
 };
 
 struct InsertRequest

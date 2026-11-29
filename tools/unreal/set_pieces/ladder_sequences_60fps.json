@@ -1,0 +1,26 @@
+{
+  "fps": 60,
+  "top_pose": {
+    "clip": "Ladder_Top_Pose",
+    "duration_ticks": 60,
+    "root_outward_cm": 18,
+    "fixed_feet": [
+      "foot_l",
+      "foot_r"
+    ],
+    "bracing_hand": "hand_l"
+  },
+  "hand_drag": {
+    "attacker_clip": "Ladder_Hand_Drag_Attacker",
+    "defender_clip": "Ladder_Hand_Drag_Defender",
+    "attacker_contact_bone": "hand_r",
+    "defender_contact_bone": "hand_r",
+    "defender_relative_yaw_degrees": 180,
+    "defender_setup_forward_cm": 107,
+    "grip_tick": 18,
+    "pull_begin_tick": 24,
+    "pull_end_tick": 68,
+    "release_tick": 76,
+    "end_tick": 88
+  }
+}

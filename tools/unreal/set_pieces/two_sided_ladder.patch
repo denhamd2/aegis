@@ -1,0 +1,26 @@
+--- a/tools/blender/weapons/set_pieces.py
++++ b/tools/blender/weapons/set_pieces.py
+@@ -273 +273 @@
+-    (front) or round braces (back). Returns the rung centres (front side)."""
++    on each open side, with round braces on the folded back. Returns the rung centres."""
+@@ -299 +299 @@
+-        if not back:
++        if not back or open_:
+@@ -308,2 +308,2 @@
+-                    pin = at(s_, side * hw) + Vector((0, 0, -0.015))
+-                    rail_mat_part.tube([pin, pin + Vector((0, 0, -0.003))], 0.007, 8, caps=True)
++                    pin = at(s_, side * hw) + Vector((0, 0, dirz * 0.015))
++                    rail_mat_part.tube([pin, pin + Vector((0, 0, dirz * 0.003))], 0.007, 8, caps=True)
+@@ -326 +326 @@
+-        ladder_half(steps, steps, rails, feet, angle, True, True)
++        back_rungs = ladder_half(steps, steps, rails, feet, angle, True, True)
+@@ -345,0 +346,9 @@
++    if open_:
++        for k, c in enumerate(back_rungs):
++            kit.marker(root, "back_rung_%d" % (k + 1), c,
++                       z_axis=Vector((0, 0, -1)))
++        for side, side_rungs, sign in (("front", rungs, -1), ("back", back_rungs, 1)):
++            inward = Vector((0, 0, -sign))
++            kit.marker(root, "mount_" + side, Vector((0, 0, sign * (spread + 0.28))),
++                       z_axis=inward)
++            kit.marker(root, "top_" + side, side_rungs[-1], z_axis=inward)
