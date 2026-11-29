@@ -44,6 +44,10 @@ does not activate those behaviors in Unreal.
 
 ## Refresh the Unreal project
 
+Use the [move-sync audit and match regression cases](MATCH_PARITY_CASES.md)
+to verify which fields reach the serialized table rows and to test the native
+referee and rope-run boundaries.
+
 1. Download and unpack the workflow artifact for the commit being ported.
 2. Reimport its authored animations into the port's existing source rig
    pipeline and rerun retargeting for the supported wrestlers.

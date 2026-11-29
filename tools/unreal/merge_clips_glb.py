@@ -24,6 +24,9 @@ merge keeps every clip at the index it had in the file the port last imported
 (--order-from, default the existing output) and appends new clips at the end.
 Without that, one new clip sorting in early hands every later AnimSequence
 its neighbour's motion on reimport.
+
+For a scoped update, pass the last imported GLB as both --base and --order-from
+and the scoped export as --clips. Write to a separate --out for validation.
 """
 import argparse
 import json
@@ -127,6 +130,10 @@ def merge(base_path, clips_path, order=None):
             channels.append({"sampler": ch["sampler"],
                              "target": dict(ch["target"], node=node_by_name[name])})
         base["animations"].append({"name": anim["name"], "channels": channels, "samplers": samplers})
+    if order:
+        # A scoped replacement may have been in the middle of the base file.
+        # Restore the order after combining untouched and replaced actions.
+        base["animations"].sort(key=lambda anim: rank.get(anim["name"], len(rank)))
     out_bin.extend(b"\0" * (-len(out_bin) % 4))
     base["buffers"][0]["byteLength"] = len(out_bin)
     return base, bytes(out_bin)

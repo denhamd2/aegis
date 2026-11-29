@@ -1,0 +1,318 @@
+diff --git a/game/tools/blender/rig_pose.py b/game/tools/blender/rig_pose.py
+--- a/game/tools/blender/rig_pose.py
++++ b/game/tools/blender/rig_pose.py
+@@ -302,11 +302,9 @@
+     def _curl_fingers(self, side, amount, point=False):
+         """0 = open hand, 1 = closed fist.
+
+-        `point` leaves the index finger straight while the others curl -- a
+-        pointing hand, which a single curl value cannot make. Roman's raised
+-        finger (gauntlet/refs/entrances.md) is the reason it exists. Off
+-        unless a pose names `point_r`/`point_l`, so every clip that does not
+-        is solved exactly as before.
++        `point` blends the index toward straight and folds the thumb across
++        the palm. Boolean pose keys still give the fully relaxed or pointing
++        shape. A weight between them lets the fingers lead the gesture.
+
+         A strike thrown with an open hand reads as a slap at any speed, and
+         the rig carries the finger bones already. Useful values, read off
+@@ -318,7 +316,8 @@
+         if amount <= 0.0:
+             return
+         for finger in FINGERS:
+-            if point and finger == "index":
++            curl = amount * (1.0 - point) if finger == "index" else amount
++            if curl == 0.0:
+                 continue
+             for i, seg in enumerate(("01", "02", "03")):
+                 name = "%s_%s_%s" % (finger, seg, side)
+@@ -330,7 +329,7 @@
+                 # sideways in the plane of the palm and renders as a claw.
+                 # The sign is the same on both hands: local X maps to -Y on
+                 # the right and +Y on the left, so +deg folds both inward.
+-                deg = (58.0, 72.0, 62.0)[i] * amount
++                deg = (58.0, 72.0, 62.0)[i] * curl
+                 pb = self.arm.pose.bones[name]
+                 pb.rotation_quaternion = mathutils.Euler(
+                     (math.radians(deg), 0.0, 0.0), "XYZ"
+@@ -340,7 +339,7 @@
+             # Pointing, the thumb folds right across the palm: at the fist's
+             # 40 degrees it stood up beside the index finger and a raised
+             # finger rendered as a "V".
+-            deg = (80.0 if point else 40.0) * amount
++            deg = (40.0 + 40.0 * point) * amount
+             self.arm.pose.bones[thumb].rotation_quaternion = mathutils.Euler(
+                 (math.radians(deg), 0.0, 0.0), "XYZ"
+             ).to_quaternion()
+@@ -352,7 +351,7 @@
+                     name = "thumb_%s_%s" % (seg, side)
+                     if name in self.arm.pose.bones:
+                         self.arm.pose.bones[name].rotation_quaternion = \
+-                            mathutils.Euler((math.radians(65.0 * amount), 0.0,
++                            mathutils.Euler((math.radians(65.0 * amount * point), 0.0,
+                                              0.0), "XYZ").to_quaternion()
+         self._update()
+
+diff --git a/game/tools/blender/wrestling_clips.py b/game/tools/blender/wrestling_clips.py
+--- a/game/tools/blender/wrestling_clips.py
++++ b/game/tools/blender/wrestling_clips.py
+@@ -630,15 +630,18 @@
+         while i + 1 < len(looks) - 1 and looks[i + 1][0] <= f:
+             i += 1
+         (f0, y0), (f1, y1) = looks[i], looks[i + 1]
+-        t = min(max((f - f0) / float(f1 - f0), 0.0), 1.0)
+-        yaw = y0 + (y1 - y0) * t * t * (3.0 - 2.0 * t)
++        t = _smoother((f - f0) / float(f1 - f0))
++        yaw = y0 + (y1 - y0) * t
+         base = cycle[f % frames][1]
+         sp = base["spine"]
+         # The gaze stays put while the shoulders swing: the head takes back
+         # most of the chest's turn.
+         steady = -twist[f % frames]
+-        out.append((f, dict(base, head=(-4.0, yaw * 0.75 + steady, 0.0),
+-                            spine=(sp[0], sp[1] + yaw * 0.25, sp[2]))))
++        # A small breath over three strides. The head compensates as the
++        # chest rises so the gaze stays on the crowd rather than bobbing.
++        breath = math.sin(math.pi * f / total) ** 2
++        out.append((f, dict(base, head=(-4.0 - 0.8 * breath, yaw * 0.82 + steady, 0.0),
++                            spine=(sp[0] + 1.6 * breath, sp[1] + yaw * 0.18, sp[2]))))
+     return out
+
+
+@@ -725,8 +728,10 @@
+         # Broadcast (C-39 WHOA sheet 8-15 s; 2K26 1:03-1:06): he never looks
+         # ahead for long, and when he looks he stays a moment.
+         if looks is None:
+-            looks = [(0, 0.0), (8, 0.0), (30, 32.0), (50, 32.0), (66, 0.0),
+-                     (80, -22.0), (92, -22.0), (104, 0.0)]
++            # Full acknowledgements have their own director cues. A loop
++            # should read as scanning the aisle when repeated in a long shot.
++            looks = [(0, 0.0), (12, 0.0), (32, 12.0), (45, 12.0), (64, 0.0),
++                     (81, -8.0), (90, -8.0), (104, 0.0)]
+         arm = [(0, 0.0), (104, 0.0)]
+     else:
+         (a_in, a_out), yaw, _side, _t, _e, _f, _pt = g
+@@ -751,8 +756,14 @@
+         # most of the chest's turn); a yell is chin up and chest out to that
+         # side.
+         steady = -twist[f % 26] * 0.8
+-        pose_f = dict(base, head=(-2.0 + 8.0 * up, yaw * 0.7 + steady, 0.0),
+-                      spine=(sp[0] - 4.0 * up, sp[1] + yaw * 0.3, sp[2]))
++        # Start with the eyes/head and let the shoulders follow a beat later.
++        # Compensate the gaze by the actual turn of the chest.
++        breath = math.sin(math.pi * f / 104) ** 2
++        chest_yaw = curve(looks, f - 5 * breath, _smoother) * 0.3
++        pose_f = dict(base, head=(-2.0 + 8.0 * up - 0.7 * breath,
++                                  yaw - chest_yaw + steady, 0.0),
++                      spine=(sp[0] - 4.0 * up + 1.4 * breath,
++                             sp[1] + chest_yaw, sp[2]))
+         if g is not None and up > 0.0:
+             side, target, elbow, fist, point = g[2], g[3], g[4], g[5], g[6]
+             hx, hf, hu = base["hand_" + side]
+@@ -769,8 +780,8 @@
+             d = _DEFAULT_ELBOW[side]
+             pose_f["elbow_" + side] = tuple(d[i] + (elbow[i] - d[i]) * up for i in range(3))
+             pose_f["fist_" + side] = 0.45 + (fist - 0.45) * up
+-            if point and up > 0.5:
+-                pose_f["point_" + side] = True
++            if point:
++                pose_f["point_" + side] = _smoother(up)
+         # The shoulder follows from where his turning chest carries it
+         # (RigPoser clav_carry), so an arm coming down does not jump.
+         pose_f["clav_carry"] = True
+@@ -827,13 +838,12 @@
+     hips_yaw=9.0, spine_lean=-2.0, shoulder_twist=13.0, side_roll=3.5,
+     hand_x={"r": 0.31, "l": -0.30}, hand_fwd=(-0.14, 0.20),
+     hand_up=(0.875, 0.945), arm_lag=3)
+-## Playing to both sides as he goes: longer looks, further round.
+-KENNY_LOOKS = [(0, 0.0), (6, 0.0), (26, 40.0), (46, 40.0), (60, 0.0),
+-               (74, -38.0), (92, -38.0), (104, 0.0)]
++## Kenny scans further across the aisle before his one-shot acknowledgements.
++KENNY_LOOKS = [(0, 0.0), (6, 0.0), (26, 16.0), (43, 16.0), (58, 0.0),
++               (74, -17.0), (90, -14.0), (104, 0.0)]
+ ## His walk's gestures, as CROWD_GESTURES: a hand slapped along each side
+ ## of the aisle -- the arm reached out low and open, the head turned to it.
+-## (A point out to a fan, as Cody's, went over the clip-cadence budget with
+-## the same two snaps Walk_Crowd_Point has; the slaps are his.)
++## He opens the hand low for a slap rather than pointing.
+ KENNY_GESTURES = {
+     "": None,
+     "slap_l": ((14, 76), 48.0, "l", (-0.60, 0.30, 1.12), (-1.0, -0.3, -0.4), 0.05, False),
+@@ -3150,8 +3160,8 @@
+
+     # 150 frames / 5.0s: THE WHOA, cut to his music (entrance_director.gd,
+     # CODY_WHOA): a beat of anticipation, the arms thrown wide and up on
+-    # frame 11 -- the chant's first sung WHOA -- and HELD through the pyro
+-    # (frame 71, where his chest lifts to it) until the fists drive down on
++    # frame 11 -- the chant's WHOA and the comet launch -- and HELD
++    # until the fists drive down on
+     # the next phrase. A held pose is never a frozen one: he breathes, the
+     # head goes back to drink it in, the hands drift. It drops to the stand on
+     # its last frames, which is the cock Fists_Down punches out of.
+@@ -3336,12 +3346,8 @@
+     # (96), held; and he rises (138). The root stays put -- the pelvis drops
+     # in root space, as Corner_Climb raises it.
+     "Kneel": [
+-        # 9 Nov, the owner: "During Cody's entrance when he's doing his kneel
+-        # down pose, one of his elbows bends the wrong way." His right: its
+-        # hint pointed straight out to his side, and with the hand by his
+-        # thigh the IK folded the elbow ~50 deg backward (measured against
+-        # Idle_Ready's flexion, joint audit). A hand hanging at the thigh has
+-        # its elbow back and a little out.
++        # Keep the left wrist over the near thigh with room to flex, and
++        # keep both elbows back and slightly out as he looks up.
+         (0,   CODY_STAND),
+         (10,  pose(CODY_STAND, pelvis=(0.0, 0.08, 0.82), spine=(-6, 0, 0),
+                    head=(-6, 0, 0),
+@@ -3351,7 +3357,7 @@
+                    foot_r=(0.15, -0.40, 0.13), knee_r=(0.2, 1.0, -0.6),
+                    ankle_r=(40, 0, 0),
+                    foot_l=(-0.16, 0.40, 0.104), knee_l=(-0.2, 1.0, 0.3),
+-                   hand_l=(-0.04, 0.46, 0.58), elbow_l=(-1.0, 0.2, 0.0),
++                   hand_l=(-0.11, 0.38, 0.615), elbow_l=(-0.55, -0.8, -0.12),
+                    hand_r=(0.22, 0.22, 0.60), elbow_r=(0.5, -1.0, -0.2),
+                    fist_l=0.5, fist_r=0.4)),
+         (80,  pose(CODY_STAND, pelvis=(0.0, 0.04, 0.52), hips=(-4, 0, 0),
+@@ -3359,7 +3365,7 @@
+                    foot_r=(0.15, -0.40, 0.13), knee_r=(0.2, 1.0, -0.6),
+                    ankle_r=(40, 0, 0),
+                    foot_l=(-0.16, 0.40, 0.104), knee_l=(-0.2, 1.0, 0.3),
+-                   hand_l=(-0.04, 0.46, 0.57), elbow_l=(-1.0, 0.2, 0.0),
++                   hand_l=(-0.11, 0.38, 0.605), elbow_l=(-0.55, -0.8, -0.12),
+                    hand_r=(0.22, 0.22, 0.59), elbow_r=(0.5, -1.0, -0.2),
+                    fist_l=0.5, fist_r=0.4)),
+         (96,  pose(CODY_STAND, pelvis=(0.0, 0.04, 0.54), hips=(-2, 0, 0),
+@@ -3367,7 +3373,7 @@
+                    foot_r=(0.15, -0.40, 0.13), knee_r=(0.2, 1.0, -0.6),
+                    ankle_r=(40, 0, 0),
+                    foot_l=(-0.16, 0.40, 0.104), knee_l=(-0.2, 1.0, 0.3),
+-                   hand_l=(-0.04, 0.46, 0.60), elbow_l=(-1.0, 0.2, 0.0),
++                   hand_l=(-0.13, 0.33, 0.66), elbow_l=(-0.55, -0.8, -0.12),
+                    hand_r=(0.22, 0.22, 0.62), elbow_r=(0.5, -1.0, -0.2),
+                    fist_l=0.5, fist_r=0.4)),
+         (118, pose(CODY_STAND, pelvis=(0.0, 0.04, 0.54), hips=(-2, 0, 0),
+@@ -3375,7 +3381,7 @@
+                    foot_r=(0.15, -0.40, 0.13), knee_r=(0.2, 1.0, -0.6),
+                    ankle_r=(40, 0, 0),
+                    foot_l=(-0.16, 0.40, 0.104), knee_l=(-0.2, 1.0, 0.3),
+-                   hand_l=(-0.04, 0.46, 0.60), elbow_l=(-1.0, 0.2, 0.0),
++                   hand_l=(-0.13, 0.33, 0.66), elbow_l=(-0.55, -0.8, -0.12),
+                    hand_r=(0.22, 0.22, 0.62), elbow_r=(0.5, -1.0, -0.2),
+                    fist_l=0.5, fist_r=0.4)),
+         (138, pose(CODY_STAND, pelvis=(0.0, 0.06, 0.84), spine=(2, 0, 0),
+@@ -8395,6 +8401,16 @@
+ ]
+
+
++# Roman faces down the apron, parallel to the ropes. Both boots are planted
++# along the deck so their lengths fit the narrow strip by the post.
++CLIPS["Roman_Apron_Finger_Hold"] = [
++    (frame, pose(spec, foot_r=(0.035, 0.15, _ANKLE),
++                 foot_l=(-0.035, -0.15, _ANKLE),
++                 ankle_r=(0, 0, 0), ankle_l=(0, 0, 0)))
++    for frame, spec in CLIPS["Finger_Hold"]
++]
++
++
+ def load_rig():
+     """Fresh scene with just the base rig's armature in it."""
+     bpy.ops.wm.read_factory_settings(use_empty=True)
+@@ -8457,6 +8473,9 @@
+     "Tope_Defender",
+     # The referee's hand meets the winner's wrist on a measured frame.
+     "Win_Arm_Raised", "Ref_Raise_Hand",
++    # Auto handles and arm overlap sent Cody's left elbow backwards during
++    # the long hold between the landing and the raised-head pose.
++    "Kneel",
+     # The whipped runner's left hand stays on the top rope through the sink:
+     # the folded arm at deepest compression passes close to the chest, and
+     # an auto handle would bow it through the torso between keys.
+@@ -8473,6 +8492,16 @@
+ ## Run_Drive's left hand 19 deg/frame at the seam against 7 anywhere else).
+ GAIT_LOOPS = {"Walk_Slow_Look", "Roman_Ramp_Walk", "Walk_Crowd", "Kenny_Walk", "Entrance_Walk",
+               "Walk_Stalk", "Run_Jog", "Run_Drive"}
++ENTRANCE_GESTURES = {"Walk_Crowd_Shout_L", "Walk_Crowd_Shout_R",
++                     "Walk_Crowd_Point", "Walk_Crowd_Fist",
++                     "Kenny_Walk_Slap_L", "Kenny_Walk_Slap_R"}
++
++
++def action_curves(action):
++    if hasattr(action, "fcurves"):
++        return action.fcurves
++    # These authored actions each contain one armature slot.
++    return action.layers[0].strips[0].channelbag(action.slots[0]).fcurves
+
+
+ def overlap(action, name):
+@@ -8481,7 +8510,7 @@
+     lags = dict(OVERLAP_TRUNK)
+     if not name.startswith(OVERLAP_ARMS_EXCEPT):
+         lags.update(OVERLAP_ARMS)
+-    for fcurve in action.fcurves:
++    for fcurve in action_curves(action):
+         path = fcurve.data_path
+         if not path.startswith('pose.bones["'):
+             continue
+@@ -8527,9 +8556,10 @@
+     # the mat and snapped back 0.57 m in two ticks, once per loop, in every
+     # knockdown in the game. Flipping each key into its predecessor's
+     # hemisphere changes no pose and removes every such swing.
++    fcurves = action_curves(action)
+     for pb in arm.pose.bones:
+         path = 'pose.bones["%s"].rotation_quaternion' % pb.name
+-        curves = [action.fcurves.find(path, index=i) for i in range(4)]
++        curves = [fcurves.find(path, index=i) for i in range(4)]
+         if any(c is None for c in curves):
+             continue
+         prev = None
+@@ -8541,7 +8571,7 @@
+                     c.keyframe_points[k].co[1] = v
+             prev = q
+
+-    if not exact_timing and name not in GAIT_LOOPS:
++    if not exact_timing and name not in GAIT_LOOPS and name not in ENTRANCE_GESTURES:
+         overlap(action, name)
+
+     # Bezier everywhere. Linear interpolation on organic motion reads as
+@@ -8562,7 +8592,7 @@
+     # planted foot is a toe through the mat (PoseLint: eleven clips, up to
+     # 7 cm). The pelvis and legs keep clamped handles and land exactly on
+     # their keys.
+-    for fcurve in action.fcurves:
++    for fcurve in fcurves:
+         path = fcurve.data_path
+         bone = path[len('pose.bones["'):path.index('"]')] if path.startswith('pose.bones["') else ""
+         handle = "AUTO_CLAMPED" if exact_timing or name in AS_AUTHORED or bone.startswith(CLAMPED_BONES) \
+@@ -8601,12 +8631,12 @@
+     return {(fc.data_path, fc.array_index): [
+         (tuple(k.co), tuple(k.handle_left), tuple(k.handle_right),
+          k.interpolation, k.handle_left_type, k.handle_right_type)
+-        for k in fc.keyframe_points] for fc in action.fcurves}
++        for k in fc.keyframe_points] for fc in action_curves(action)}
+
+
+ def _guard_running_approach_curves(action, baseline, last_frame=32, leg_exit=False):
+     """Preserve the published keys and handles through the approach or impact."""
+-    for fc in action.fcurves:
++    for fc in action_curves(action):
+         exit_handle = None
+         if leg_exit and fc.data_path.startswith(tuple('pose.bones["' + bone for bone in _RG_LEG_BONES)):
+             exit_handle = next(tuple(k.handle_right) for k in fc.keyframe_points if k.co.x == last_frame)
+@@ -8637,7 +8667,7 @@
+                 'pose.bones["lowerarm_', 'pose.bones["hand_', 'pose.bones["thumb_',
+                 'pose.bones["index_', 'pose.bones["middle_', 'pose.bones["ring_',
+                 'pose.bones["pinky_')
+-    for curve in action.fcurves:
++    for curve in action_curves(action):
+         if not curve.data_path.startswith(prefixes):
+             continue
+         poses = [(frame, curve.evaluate(sample)) for frame, sample in ((64, 64.23), (65, 65.35))]
+@@ -8655,7 +8685,7 @@
+         if action.use_frame_range:
+             action.frame_start *= k
+             action.frame_end *= k
+-        for fcurve in action.fcurves:
++        for fcurve in action_curves(action):
+             for key in fcurve.keyframe_points:
+                 key.co.x *= k
+                 key.handle_left.x *= k

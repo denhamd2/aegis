@@ -1,0 +1,37 @@
+{
+  "fps": 60,
+  "moves": [
+    {
+      "move": "shooting-star",
+      "move_id": "ff_diving_shooting_star",
+      "attacker_clip": "Diving_Shooting_Star_Attacker",
+      "defender_clip": "Diving_Shooting_Star_Defender",
+      "launch_tick": 22,
+      "contact_tick": 72,
+      "end_tick": 114,
+      "attacker_root_approach_cm": 252,
+      "attacker_root_recovery_right_cm": 100,
+      "attacker_recovery_start_tick": 72,
+      "attacker_recovery_end_tick": 96,
+      "defender_root_forward_cm": 294,
+      "defender_yaw_degrees_from_attacker": 90,
+      "pitch_degrees": 270.0
+    },
+    {
+      "move": "450-splash",
+      "move_id": "ff_splash_450_1",
+      "attacker_clip": "Splash_450_1_Attacker",
+      "defender_clip": "Splash_450_1_Defender",
+      "launch_tick": 20,
+      "contact_tick": 74,
+      "end_tick": 116,
+      "attacker_root_approach_cm": 264,
+      "attacker_root_recovery_right_cm": 100,
+      "attacker_recovery_start_tick": 74,
+      "attacker_recovery_end_tick": 98,
+      "defender_root_forward_cm": 306,
+      "defender_yaw_degrees_from_attacker": 90,
+      "pitch_degrees": -450.0
+    }
+  ]
+}

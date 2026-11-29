@@ -1,0 +1,22 @@
+{
+  "fps": 60,
+  "idle_by_wrestler": {
+    "default": "Idle_Ready",
+    "roman": "Idle_Roman_Measure",
+    "cody": "Idle_Cody_Circling",
+    "kenny": "Idle_Kenny_Ready"
+  },
+  "grapple_guillotine": {
+    "attacker": "Guillotine_Attacker",
+    "defender": "Guillotine_Defender",
+    "defender_right_cm": 13.0,
+    "defender_forward_cm": 92.0,
+    "defender_relative_yaw_degrees": 180,
+    "hold_ticks": [
+      22,
+      62
+    ],
+    "release_after_tick": 62,
+    "end_tick": 124
+  }
+}

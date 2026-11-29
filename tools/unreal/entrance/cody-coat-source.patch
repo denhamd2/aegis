@@ -1,0 +1,70 @@
+diff --git a/tools/blender/cody_coat.py b/tools/blender/cody_coat.py
+--- a/tools/blender/cody_coat.py
++++ b/tools/blender/cody_coat.py
+@@ -105,20 +105,23 @@
+ ## jacket. The painted sash sits on this seam.
+ SKIRT_OVERLAP = 0.10
+ HEM_FLARE = (0.035, 0.03)
+-SKIRT_FRONT_GAP = math.radians(16)  # half-angle of the open front
++SKIRT_FRONT_GAP = math.radians(21)  # half-angle of the open front
+ SKIRT_RINGS = 20
+ SKIRT_SEGMENTS = 64
+ ## Side vents from mid-thigh down, so each stride opens the skirt rather
+ ## than pushing a knee through it: half-angle round his side, and the top.
+-VENT_HALF = math.radians(11)
+-VENT_TOP_Z = 0.78
++VENT_HALF = math.radians(16)
++VENT_TOP_Z = 0.84
+ ## Folds: radial ripples growing toward the hem, so it hangs as cloth.
+ FOLDS = 9
+ FOLD_AMP = 0.018
+ ## The most a skirt vertex follows a thigh: the front panels swing with
+ ## their leg, the back tail barely -- it hangs from the hips.
+-FRONT_LEG = 0.45
+-BACK_LEG = 0.15
++FRONT_LEG = 0.88
++BACK_LEG = 0.35
++## Ease peaks around the knee and tapers out at the waist seam and hem.
++SKIRT_KNEE_EASE = 0.085
++SKIRT_REAR_EASE = 0.045
+ ## The lapels: the opening's edge turned back over the chest, narrow at the
+ ## waist and widest at the collar.
+ LAPEL_WAIST = 0.018
+@@ -469,6 +472,7 @@
+         t = r / SKIRT_RINGS
+         z0 = WAIST_Z + SKIRT_OVERLAP
+         z = z0 - (z0 - HEM_Z) * t
++        ease = math.sin(math.pi * t) ** 2
+         # Folds start below the hips and deepen to the hem.
+         amp = FOLD_AMP * max(0.0, (t - 0.12) / 0.88) ** 1.2
+         ring = []
+@@ -483,6 +487,9 @@
+                 k = (SEAT_Z - z) / (SEAT_Z - HEM_Z)
+                 rad = seat_a + (max(seat_r(a, hem), seat_a) - seat_a) * k
+             rad += amp * math.sin(FOLDS * a)
++            front = math.cos(a)
++            rad += ease * (SKIRT_KNEE_EASE * max(0.0, front)
++                           + SKIRT_REAR_EASE * max(0.0, -front))
+             # Angle 0 is the front (-Y); +a goes round his left (+X).
+             ring.append(bm.verts.new((rad * math.sin(a), cy - rad * math.cos(a), z)))
+         rings.append(ring)
+@@ -519,14 +526,17 @@
+         obj.vertex_groups.new(name=name)
+     for v in obj.data.vertices:
+         t = min(max((WAIST_Z - v.co.z) / (WAIST_Z - HEM_Z), 0.0), 1.0)
++        # Begin following the leg above the bend so the panel moves as the
++        # knee comes forward. The overlapped waistband stays with the hips.
++        influence = 1.0 - (1.0 - t) ** 4
+         a = math.atan2(v.co.x, -(v.co.y - cy))         # 0 front, + his left
+         front = math.cos(a) > 0.0
+         if front:
+             # A front panel follows its own leg.
+-            leg = t * FRONT_LEG
++            leg = influence * FRONT_LEG
+             side = 1.0 if v.co.x > 0 else 0.0
+         else:
+-            leg = t * BACK_LEG
++            leg = influence * BACK_LEG
+             side = min(max(0.5 + v.co.x / 0.30, 0.0), 1.0)   # +X is his left
+         obj.vertex_groups["pelvis"].add([v.index], 1.0 - leg, "REPLACE")
+         obj.vertex_groups["thigh_l"].add([v.index], leg * side, "REPLACE")
