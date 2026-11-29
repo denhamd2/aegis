@@ -26,6 +26,21 @@ Record the fetched shared commit alongside the native Unreal commit in the integ
 
 The combined animation merge rehearsal retained the 365 original indices and appended nine roles. Use the live Mac project's last imported GLB as the authority for reimport indices and check each replacement before reimporting.
 
+## Spotlight beams and match checks
+
+The [show beam handoff](presentation/README.md#show-beams) now covers the music clock, stage and overhead fixture cue levels, the ramp follow light, pose lighting, the cell backgrounds and the hard-camera shaft fade. Import the supplied shaft mesh, bind the existing arena director's events and compare the show wide, entrance close, hard cam and cell roof on the same exposure. The scene and material binds need a native Unreal compile and visual review.
+
+The owner played the separate Unreal Mac build and saw wrestlers stay in the ring in Lights Out. Reproduce on that build before changing the rules. The shared GitHub `mac-latest` archive is the Godot release. It cannot establish Unreal behaviour. Record the actual Unreal build commit and test these paths through input, then allow AI to attempt the same interactions.
+
+| Case | Expected result and trace |
+|---|---|
+| Lights Out exit and return | After the bell, walk into the middle of each rope side, step out onto the apron and land on the floor. Re-enter with both wrestler slots. Trace the menu's resolved rules, input, rope-cross request and state, capsule sweep, floor height and inside/outside flag. |
+| Lights Out retrieval and contact | Use a loose apron prop and retrieve a chair from under the apron. Confirm the prompt, reservation and reachable pickup point. Land a hit on the floor, then carry the prop back in and land one on the canvas. Trace confirmed contact and damage separately from the swing. |
+| Hell in a Cell | Repeat those cases with the cell lowered and the door locked. Ringside remains reachable inside the cell. The cell door gates only the route beyond the wall. Verify weapon placements and navigation routes fit between the apron and cell wall. |
+| Blood | Confirm a qualifying weapon hit emits from the confirmed contact, then watch the victim turn, move and lie down. Compare skin, floor, canvas and roof at the hard-camera distance and in a close view. Fresh streaks should read as wet and then lose gloss. Floor transfer must resolve the contacted surface and height. Test misses, blocked hits, cancellation and the existing OFF and intensity settings. |
+
+If a path fails, fix the first failing stage in the native system and replay the full sequence. For the blood pass, prefer the existing hit events, skin material instance and surface FX. Reuse stable skin UVs for progressive streaks, keep droplet bursts bounded, and place pooled stamps or decals at the actual collision surface. Profile the combined case in the shipped Apple Silicon configuration with the crowd and cell visible.
+
 ## Resume on the Mac
 
 1. Open the live Unreal project and check its current commit and working tree. Inspect the existing entrance and match directors, animation source imports, and native data consumers. Use the [Unreal editor guide](../../.claude/skills/unreal-editor/SKILL.md). List the enabled Unreal toolsets and inspect each relevant tool's schema. Confirm Blender's live bridge when modifying authored motion.

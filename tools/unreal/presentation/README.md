@@ -22,9 +22,28 @@ Bind the light scales to audited fixtures. Bind each crowd tier once through its
 
 Calibrate manual exposure in the actual Unreal arena first. Check a cool neutral ring key, contact shadows, bright canvas texture, warm readable front rows, and a dark upper bowl. In entrance views, compare faces and white gear at the portal through the lighting change. Preserve separate highlights on fixtures and cloth. Start with conventional shadow maps, mesh LODs and a small dynamic-light budget for the base M1 profile. Compare the supplied AEW crowd references and the [2K26 lighting measurements](../../../gauntlet/refs/lighting_2k26.md). The profile values are starting multipliers for calibrated baselines.
 
+## Show beams
+
+Drive the moving heads from the same arena cue and clock as the lighting and music. Pass seconds from the downbeat and the measured beat length to each `BeamBinding` after evaluating the current camera. Keep that clock running across cuts and use the current cue time on a seek. Use the existing motion setting if the project exposes one. Fixture phase offsets produce mirrored fans without kicks or strobes.
+
+| Cue | Fixtures and placement |
+|---|---|
+| `ShowOpen`, `CodyReveal`, `Entrance` | Place paired uplights behind and outside the portal, fanning out above the wall. Aim the over-wall downlights onto the reveal and ramp lip. Aim the overhead movers into the high bowl. The opening has the widest sweep and the reveal keeps more light on the stage mark. |
+| `StagePyro` | Blend toward this cue shortly before the existing music or pose marker so the movers settle as the rockets fire. The cue has no independent pyro trigger. Keep visible shafts lower than the flame and leave the calibrated exposure steady. |
+| `RampWalk` | Aim the soft follow light at the wrestler's smoothed chest mark. Dim the stage fixtures as the wrestler moves away. Set the follow light's shaft strength to zero or a faint level. |
+| `EntrancePose`, `Victory` | Park the movers and use a top or rear three-quarter key aimed at the authored apron, ring or victory mark. Keep the extra beam off for introductions and faceoff. |
+| `CellLower`, `CellRoof` | Cue a short neutral downlight behind the cage as it lowers. During roof action, keep the wrestler and the steel under the existing roof key and use a faint static background shaft beyond the cell. Restore `Match` when the roof is clear. |
+| `Match` | Clear the additional beams on the bell, entrance skip and restart. Existing ring, tier and stage base levels keep the ordinary ringside and hard-camera look. |
+
+The active view sees shafts across the background, with no sweep through the central action or into the hard camera. `BeamShaftVisibility` fades the shaft between 14° and 7° of the lens sightline. Keep the full pan and tilt envelope of the actual light clear of that sightline in the arena layout. The fade controls the rendered shaft and the authored position controls spill. The sampled 2K26 cell and entrance material supports these placements. The cue timings and gains in this patch are Aegis starting values. [Crown Jewel entrance fixtures](https://support.wwe2k.com/hc/en-us/community/posts/50825331335955-Lights-Don-t-Animate-or-Change-Color-in-Crown-Jewel-Arena) · [2K26 cell gameplay still](https://beebom.com/wwe-2k26-review/#a-strong-showing-between-the-ropes)
+
+Bind the shaft, head mesh and optional light to a movable +X-facing pivot, with each binding's `RestAim` set to the authored relative rotation. Beam fixtures take their values from `BeamBinding`. Keep the base ring and stage fixtures on their existing bindings. Rebuild bindings if the arena or material instances are recreated. A missing follow target switches the follow spot off.
+
+The [shaft mesh](Aegis_BeamShaft.obj) is an open 32-triangle frustum with a lens pivot. Import at centimetre scale with the tip pointing along the fixture's +X local axis. Disable collision and shadow casting. Stretch along X for the throw and adjust Y/Z together for the beam width. Use a two-sided, unlit additive material with depth testing. Wire `BeamIntensity` × beam colour × the absolute normal-to-view dot raised to 2.5 × the length mask into emissive, then multiply by a `DepthFade` mask so the shaft softens against the stage and truss. The length mask ramps up over the first 4% and falls off as `(1 - t)^1.6`, with `t` running from the lens to the tip. Check the imported UV orientation, or use the local axial position for `t`. Use a material instance per shaft. Start with four stage shafts and a few overhead accents, with physical lights only where the scene needs their spill. Keep decorative shafts shadowless and disable volumetric scattering on paired lights while the shafts are in use to avoid a second cone.
+
 ## Validation
 
-The standalone C++ tests cover deep live coverage, both-subject focus, a once-per-shot pull, camera history reset, settings off, victory pose optics, tier separation, cue blending and abrupt reset. Run them from this directory.
+The standalone C++ tests cover deep live coverage, both-subject focus, a once-per-shot pull, camera history reset, settings off, victory pose optics, tier separation, cue blending and abrupt reset. Beam checks cover phase from music time, offset and sweep limits, motion off, settling through pyro, the roof cue and hard-camera shaft fade. Run them from this directory.
 
 ```sh
 c++ -std=c++17 -Wall -Wextra -Wshadow -Werror -pedantic AegisBroadcastLookTest.cpp -o /tmp/aegis-broadcast-look

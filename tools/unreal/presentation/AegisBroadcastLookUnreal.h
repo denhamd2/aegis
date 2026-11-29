@@ -5,6 +5,8 @@
 #include "CineCameraComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/LightComponent.h"
+#include "Components/PrimitiveComponent.h"
+#include "Components/SceneComponent.h"
 #include "Engine/Scene.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Math/RotationMatrix.h"
@@ -75,6 +77,83 @@ struct LightBinding
             LastApplied = Intensity;
         }
     }
+};
+
+// Bind the existing light, fixture head and optional tapered shaft to one
+// +X-facing pivot. Supply one dynamic material per shaft so each can fade.
+struct BeamBinding
+{
+    TWeakObjectPtr<USceneComponent> Pivot;
+    TWeakObjectPtr<ULightComponent> Lamp;
+    TWeakObjectPtr<UPrimitiveComponent> Shaft;
+    TWeakObjectPtr<UMaterialInstanceDynamic> ShaftMaterial;
+    FRotator RestAim = FRotator::ZeroRotator;
+    LightChannel Channel = LightChannel::StageUpBeam;
+    float AuthoredIntensity = 0.0f;
+    float AuthoredShaft = 0.0f;
+    double PhaseOffsetCycles = 0.0;
+
+    // FollowPoint is only used for the ramp follow spot. Pass the stable
+    // wrestler mark used by the existing entrance director.
+    void Apply(const LightLevels& Levels, BeamClock Clock, const FVector& CameraLocation,
+               const FVector* FollowPoint = nullptr)
+    {
+        USceneComponent* Head = Pivot.Get();
+        if (!Head)
+            return;
+        const BeamFrame Frame = SampleBeam(Levels, Channel, Clock, PhaseOffsetCycles);
+        const bool bFollow = Channel == LightChannel::RampFollow;
+        FVector FollowDirection = FVector::ZeroVector;
+        if (bFollow && FollowPoint && !FollowPoint->ContainsNaN())
+            FollowDirection = (*FollowPoint - Head->GetComponentLocation()).GetSafeNormal();
+        const bool bTracking = bFollow && Frame.Level > 0.0 && !FollowDirection.IsNearlyZero();
+        const FQuat Pan(FVector::UpVector, FMath::DegreesToRadians(Frame.PanDegrees));
+        const FQuat Tilt = FRotator(Frame.TiltDegrees, 0.0, 0.0).Quaternion();
+        const FRotator Aim = (Pan * RestAim.Quaternion() * Tilt).Rotator();
+        if (bTracking)
+        {
+            const FRotator TrackingAim = FollowDirection.Rotation();
+            if (!Head->GetComponentRotation().Equals(TrackingAim, 0.01))
+                Head->SetWorldRotation(TrackingAim);
+        }
+        else if (!Head->GetRelativeRotation().Equals(Aim, 0.01))
+        {
+            Head->SetRelativeRotation(Aim);
+        }
+
+        const float Level = !bFollow || bTracking ? static_cast<float>(Frame.Level) : 0.0f;
+        if (auto* Light = Lamp.Get())
+        {
+            const float Intensity = AuthoredIntensity * Level;
+            if (!FMath::IsNearlyEqual(Intensity, LastLamp))
+            {
+                Light->SetIntensity(Intensity);
+                LastLamp = Intensity;
+            }
+        }
+        if (auto* Mesh = Shaft.Get())
+        {
+            auto* Material = ShaftMaterial.Get();
+            const FVector ToCamera = CameraLocation.ContainsNaN() ? FVector::ZeroVector :
+                (CameraLocation - Head->GetComponentLocation()).GetSafeNormal();
+            const double Dot = ToCamera.IsNearlyZero() ? 1.0 :
+                FVector::DotProduct(Head->GetForwardVector(), ToCamera);
+            const float Strength = AuthoredShaft * Level * static_cast<float>(BeamShaftVisibility(Dot));
+            const bool bVisible = Material && Strength > 0.001f;
+            if (Mesh->IsVisible() != bVisible)
+                Mesh->SetVisibility(bVisible);
+            if (bVisible && !FMath::IsNearlyEqual(Strength, LastShaft))
+            {
+                static const FName BeamIntensity(TEXT("BeamIntensity"));
+                Material->SetScalarParameterValue(BeamIntensity, Strength);
+                LastShaft = Strength;
+            }
+        }
+    }
+
+private:
+    float LastLamp = -1.0f;
+    float LastShaft = -1.0f;
 };
 
 struct CrowdBinding

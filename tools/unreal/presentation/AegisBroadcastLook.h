@@ -155,11 +155,17 @@ private:
     double PullStart = 0.0;
 };
 
-enum class VenueCue { Match, Entrance, CodyReveal, StagePyro, CellLower, CellRoof, Victory };
+enum class VenueCue
+{
+    Match, Entrance, CodyReveal, StagePyro, CellLower, CellRoof, Victory,
+    ShowOpen, RampWalk, EntrancePose,
+};
 enum class LightChannel
 {
     RingKey, RingFill, RingRim, CrowdFront, CrowdMiddle, CrowdUpper,
-    Stage, Cell, ArenaHaze, PortalFog, Count,
+    Stage, Cell, ArenaHaze, PortalFog,
+    StageUpBeam, StageDownBeam, OverheadBeam, RampFollow, PoseKey, CellShaft, BeamMotion,
+    Count,
 };
 using LightLevels = std::array<double, static_cast<std::size_t>(LightChannel::Count)>;
 
@@ -170,18 +176,24 @@ constexpr std::size_t ChannelIndex(LightChannel Channel)
 
 // Relative to calibrated Unreal fixture and material baselines. Crowd tiers
 // bind independently. Calibrate exposure once against the ring view.
-constexpr LightLevels LevelsFor(VenueCue Cue)
+constexpr LightLevels HouseLevelsFor(VenueCue Cue)
 {
     switch (Cue)
     {
     //             key   fill  rim   front middle upper stage cell  haze  portal
     case VenueCue::Match:
         return {1.00, 0.68, 1.08, 0.90, 0.44, 0.16, 0.10, 0.44, 0.14, 0.00};
+    case VenueCue::ShowOpen:
+        return {0.32, 0.22, 0.39, 0.48, 0.22, 0.08, 0.78, 0.15, 0.34, 0.00};
     case VenueCue::Entrance:
     case VenueCue::StagePyro:
         return {0.38, 0.28, 0.46, 0.62, 0.29, 0.10, 1.00, 0.15, 0.32, 0.00};
     case VenueCue::CodyReveal:
         return {0.38, 0.28, 0.46, 0.62, 0.29, 0.10, 1.00, 0.15, 0.32, 1.00};
+    case VenueCue::RampWalk:
+        return {0.42, 0.32, 0.47, 0.62, 0.29, 0.10, 0.55, 0.15, 0.24, 0.00};
+    case VenueCue::EntrancePose:
+        return {0.48, 0.32, 0.51, 0.51, 0.22, 0.08, 0.18, 0.15, 0.18, 0.00};
     case VenueCue::CellLower:
         return {0.68, 0.40, 0.76, 0.66, 0.29, 0.12, 0.13, 1.00, 0.25, 0.00};
     case VenueCue::CellRoof:
@@ -190,6 +202,91 @@ constexpr LightLevels LevelsFor(VenueCue Cue)
         return {1.02, 0.68, 1.22, 0.90, 0.40, 0.15, 0.14, 0.44, 0.14, 0.00};
     }
     return {};
+}
+
+constexpr std::array<double, 7> BeamLevelsFor(VenueCue Cue)
+{
+    switch (Cue)
+    {
+    //                         up   down  truss  follow pose  cell  motion
+    case VenueCue::ShowOpen:      return {0.85, 0.55, 0.48, 0.00, 0.00, 0.00, 1.00};
+    case VenueCue::CodyReveal:    return {0.58, 0.82, 0.14, 0.00, 0.00, 0.00, 0.26};
+    case VenueCue::Entrance:      return {0.72, 0.62, 0.30, 0.10, 0.00, 0.00, 0.56};
+    case VenueCue::StagePyro:     return {0.28, 0.35, 0.12, 0.10, 0.00, 0.00, 0.00};
+    case VenueCue::RampWalk:      return {0.30, 0.24, 0.21, 0.65, 0.00, 0.00, 0.22};
+    case VenueCue::EntrancePose:  return {0.05, 0.05, 0.04, 0.00, 0.64, 0.00, 0.00};
+    case VenueCue::CellLower:     return {0.00, 0.00, 0.00, 0.00, 0.00, 0.55, 0.00};
+    case VenueCue::CellRoof:      return {0.00, 0.00, 0.00, 0.00, 0.00, 0.16, 0.00};
+    case VenueCue::Victory:       return {0.00, 0.00, 0.00, 0.00, 0.22, 0.00, 0.00};
+    case VenueCue::Match:         return {};
+    }
+    return {};
+}
+
+constexpr LightLevels LevelsFor(VenueCue Cue)
+{
+    auto Levels = HouseLevelsFor(Cue);
+    const auto Beams = BeamLevelsFor(Cue);
+    constexpr auto First = ChannelIndex(LightChannel::StageUpBeam);
+    static_assert(First + Beams.size() == ChannelIndex(LightChannel::Count));
+    for (std::size_t Index = 0; Index < Beams.size(); ++Index)
+        Levels[First + Index] = Beams[Index];
+    return Levels;
+}
+
+struct BeamClock
+{
+    double SecondsFromDownbeat = 0.0;
+    double SecondsPerBeat = 0.0;
+    bool MotionEnabled = true;
+};
+
+struct BeamFrame
+{
+    double Level = 0.0;
+    double PanDegrees = 0.0;
+    double TiltDegrees = 0.0;
+};
+
+// Phase derives from presentation time so cuts, dropped frames and seeking
+// cannot restart or desynchronise the sweep. Fixtures can share the clock.
+inline BeamFrame SampleBeam(const LightLevels& Levels, LightChannel Channel,
+                            BeamClock Clock, double PhaseOffsetCycles)
+{
+    BeamFrame Result{Levels[ChannelIndex(Channel)]};
+    const double Motion = Levels[ChannelIndex(LightChannel::BeamMotion)];
+    if (Result.Level <= 0.0 || Motion <= 0.0 || !Clock.MotionEnabled)
+        return Result;
+
+    double MaxPan = 0.0;
+    double MaxTilt = 0.0;
+    switch (Channel)
+    {
+    case LightChannel::StageUpBeam:   MaxPan = 20.0; MaxTilt = 8.0; break;
+    case LightChannel::StageDownBeam: MaxPan = 8.0;  MaxTilt = 4.0; break;
+    case LightChannel::OverheadBeam:  MaxPan = 24.0; MaxTilt = 9.0; break;
+    default: return Result;
+    }
+    constexpr double Tau = 6.2831853071795864769;
+    const double Beat = NonnegativeTime(Clock.SecondsPerBeat);
+    const double Period = Beat >= 0.25 && Beat <= 2.0 ? 8.0 * Beat : 5.0;
+    const double Seconds = std::isfinite(Clock.SecondsFromDownbeat) ? Clock.SecondsFromDownbeat : 0.0;
+    const double Offset = std::isfinite(PhaseOffsetCycles) ? std::fmod(PhaseOffsetCycles, 1.0) : 0.0;
+    const double Cycle = std::fmod(Seconds, Period * 2.0) / Period;
+    Result.PanDegrees = Motion * MaxPan * std::sin(Tau * (Cycle + Offset));
+    Result.TiltDegrees = Motion * MaxTilt * std::sin(Tau * (Cycle * 0.5 + Offset));
+    return Result;
+}
+
+// Suppress the rendered shaft as the camera looks along its throw. The real
+// light still illuminates the set; its mount and aim limits are venue authored.
+inline double BeamShaftVisibility(double AxisToCameraDot)
+{
+    if (!std::isfinite(AxisToCameraDot))
+        return 0.0;
+    constexpr double Outer = 0.9702957263; // 14 degrees
+    constexpr double Inner = 0.9925461516; // 7 degrees
+    return 1.0 - SmoothStep((AxisToCameraDot - Outer) / (Inner - Outer));
 }
 
 class VenueLighting
