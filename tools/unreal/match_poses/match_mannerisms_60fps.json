@@ -1,0 +1,15 @@
+{
+  "fps": 60,
+  "clips": {
+    "Roman_Match_Glove_Reset": 34,
+    "Roman_Match_Beckon": 54,
+    "Roman_Match_Count_Glance": 44,
+    "Roman_Match_Fist_Set": 26,
+    "Cody_Match_Breath_Nod": 34,
+    "Cody_Match_Crowd_Rally": 58,
+    "Cody_Match_Count_Reset": 42,
+    "Cody_Match_Dusty_Glance": 40,
+    "Roman_Victory_Fist": 132,
+    "Cody_Victory_Rally": 132
+  }
+}

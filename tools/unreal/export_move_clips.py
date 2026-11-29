@@ -68,14 +68,17 @@ def strike_clips() -> dict:
 
 def move_clips() -> dict:
     clips = strike_clips()
+    clips["running_attack_clothesline"] = clips["running_clothesline"]
     # The directors play both roles from the presentation library.
-    for move, prefix in {
-        "dive_springboard_cutter": "springboard_cutter",
-        "dive_springboard_moonsault": "springboard_moonsault",
-        "ff_diving_frog_splash": "frog_splash",
+    for move, (attack_key, defend_key) in {
+        "dive_springboard_cutter": ("springboard_cutter_attacker", "springboard_cutter_defender"),
+        "dive_springboard_moonsault": ("springboard_moonsault_attacker", "springboard_moonsault_defender"),
+        "ff_diving_frog_splash": ("frog_splash_attacker", "frog_splash_defender"),
+        "dive_tope_suicida": ("tope_attacker", "tope_defender"),
+        "dive_springboard_disaster_kick": ("springboard_dk_attacker", "disaster_kick_defender"),
     }.items():
-        attacker = clips[f"{prefix}_attacker"]
-        defender = clips[f"{prefix}_defender"]
+        attacker = clips[attack_key]
+        defender = clips[defend_key]
         clips[move] = {
             "kind": "aerial",
             "attacker": attacker["attacker"],
