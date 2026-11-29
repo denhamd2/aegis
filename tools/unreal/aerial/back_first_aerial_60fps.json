@@ -1,0 +1,43 @@
+{
+  "fps": 60,
+  "moves": [
+    {
+      "move": "swanton-bomb",
+      "move_id": "ff_swanton_bomb",
+      "attacker_clip": "Swanton_Bomb_Attacker",
+      "defender_clip": "Swanton_Bomb_Defender",
+      "launch_tick": 22,
+      "contact_tick": 72,
+      "end_tick": 116,
+      "attacker_root_approach_cm": 247,
+      "travel_relative_to_attacker_forward": 1,
+      "attacker_root_recovery_right_cm": 102,
+      "attacker_recovery_start_tick": 72,
+      "attacker_recovery_end_tick": 94,
+      "attacker_recovery_along_travel_cm": 38,
+      "defender_root_forward_cm": 219,
+      "defender_yaw_degrees_from_attacker": 90,
+      "pitch_degrees": -270,
+      "takeoff_support_cm": 137.5
+    },
+    {
+      "move": "coffin-drop",
+      "move_id": "ff_coffin_drop_1",
+      "attacker_clip": "Coffin_Drop_1_Attacker",
+      "defender_clip": "Coffin_Drop_1_Defender",
+      "launch_tick": 28,
+      "contact_tick": 72,
+      "end_tick": 118,
+      "attacker_root_approach_cm": 200,
+      "travel_relative_to_attacker_forward": -1,
+      "attacker_root_recovery_right_cm": 126,
+      "attacker_recovery_start_tick": 72,
+      "attacker_recovery_end_tick": 94,
+      "attacker_recovery_along_travel_cm": 38,
+      "defender_root_forward_cm": 234,
+      "defender_yaw_degrees_from_attacker": 90,
+      "pitch_degrees": 90,
+      "takeoff_support_cm": 137.5
+    }
+  ]
+}
