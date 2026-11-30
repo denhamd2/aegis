@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "assignments": [
+    {
+      "move_id": "ff_diving_shooting_star",
+      "wrestlers": ["pac", "sammy_guevara"],
+      "use": "signature",
+      "contexts": ["top_rope"]
+    },
+    {
+      "move_id": "ff_diving_shooting_star",
+      "wrestlers": ["ricochet"],
+      "use": "alternate",
+      "contexts": ["top_rope"]
+    },
+    {
+      "move_id": "ff_splash_450_1",
+      "wrestlers": ["nick_jackson"],
+      "use": "special",
+      "contexts": ["top_rope"]
+    },
+    {
+      "move_id": "ff_splash_450_1",
+      "wrestlers": ["kenny"],
+      "use": "alternate",
+      "contexts": ["top_rope"]
+    },
+    {
+      "move_id": "ff_swanton_bomb",
+      "wrestlers": ["jeff_hardy"],
+      "use": "special",
+      "contexts": ["top_rope", "ladder"]
+    },
+    {
+      "move_id": "ff_coffin_drop_1",
+      "wrestlers": ["darby_allin"],
+      "use": "special",
+      "contexts": ["top_rope", "ladder"]
+    },
+    {
+      "move_id": "ff_diving_headbutt_1",
+      "wrestlers": ["bryan_danielson"],
+      "use": "signature",
+      "contexts": ["top_rope", "ladder"]
+    },
+    {
+      "move_id": "ff_diving_foot_stomp_1",
+      "wrestlers": ["riho"],
+      "use": "signature",
+      "contexts": ["top_rope"]
+    }
+  ]
+}

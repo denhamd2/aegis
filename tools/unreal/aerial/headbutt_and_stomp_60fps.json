@@ -1,0 +1,64 @@
+{
+  "fps": 60,
+  "moves": [
+    {
+      "move": "diving-headbutt-1",
+      "move_id": "ff_diving_headbutt_1",
+      "move_definition_id": "diving_headbutt_1",
+      "attacker_clip": "Diving_Headbutt_1_Attacker",
+      "defender_clip": "Diving_Headbutt_1_Defender",
+      "launch_tick": 22,
+      "contact_tick": 70,
+      "end_tick": 118,
+      "reversal_window": [
+        60,
+        68
+      ],
+      "attacker_root_approach_cm": 165,
+      "travel_relative_to_attacker_forward": 1,
+      "attacker_root_recovery_right_cm": 121,
+      "attacker_recovery_along_travel_cm": -30,
+      "attacker_recovery_start_tick": 70,
+      "attacker_recovery_end_tick": 86,
+      "defender_root_forward_cm": 236,
+      "defender_yaw_degrees_from_attacker": 90,
+      "defender_root_right_cm": 0,
+      "contact_groups": [
+        "Head"
+      ],
+      "pitch_degrees": -99,
+      "takeoff_support_cm": 137.5,
+      "ladder_review": true
+    },
+    {
+      "move": "diving-foot-stomp-1",
+      "move_id": "ff_diving_foot_stomp_1",
+      "move_definition_id": "diving_foot_stomp_1",
+      "attacker_clip": "Diving_Foot_Stomp_1_Attacker",
+      "defender_clip": "Diving_Foot_Stomp_1_Defender",
+      "launch_tick": 22,
+      "contact_tick": 66,
+      "end_tick": 108,
+      "reversal_window": [
+        56,
+        64
+      ],
+      "attacker_root_approach_cm": 137,
+      "travel_relative_to_attacker_forward": 1,
+      "attacker_root_recovery_right_cm": 44,
+      "attacker_recovery_along_travel_cm": 94,
+      "attacker_recovery_start_tick": 66,
+      "attacker_recovery_end_tick": 88,
+      "defender_root_forward_cm": 145,
+      "defender_yaw_degrees_from_attacker": 90,
+      "defender_root_right_cm": 24,
+      "contact_groups": [
+        "foot_l",
+        "foot_r"
+      ],
+      "pitch_degrees": -8,
+      "takeoff_support_cm": 137.5,
+      "ladder_review": false
+    }
+  ]
+}

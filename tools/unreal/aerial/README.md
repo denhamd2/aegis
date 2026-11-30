@@ -2,6 +2,11 @@
 
 The top-rope source pack provides original attack and defender motion for Diving Shooting Star and 450 Splash 1. Each motion uses the existing Aegis source rig and starts on the top rope facing into the ring. The supplied move JSON records contact and role durations at 60 Hz.
 
+The [aerial roster assignments](aerial_roster_assignments.json) cover this pair,
+the [Swanton and Coffin Drop](BACK_FIRST_DIVES.md), and the
+[Headbutt and Foot Stomp](HEADBUTT_AND_STOMP.md). Apply them to native movesets
+as each pair is imported and the matching wrestlers are available.
+
 | Move | Takeoff | Contact | End | Turn |
 |---|---:|---:|---:|---|
 | Diving Shooting Star | 22 | 72 | 114 | 270° backward into the chest-down landing |
