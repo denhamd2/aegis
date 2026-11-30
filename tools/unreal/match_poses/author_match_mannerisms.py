@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from author_match_poses import stances
+from author_cody_pose_repairs import ease_forearm_roll
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--authoring-dir", required=True, type=Path)
@@ -16,7 +17,7 @@ import wrestling_clips as clips
 
 library = stances(clips)
 roman = library["Idle_Roman_Measure"][0][1]
-cody = library["Idle_Cody_Circling"][0][1]
+cody = dict(library["Idle_Cody_Circling"][0][1], clav_carry=True)
 pose = clips.pose
 motions = {
     "Roman_Match_Glove_Reset": (roman, 17, [
@@ -61,22 +62,23 @@ motions = {
         (6, dict(pelvis=(-.036,-.008,.825), spine=(-3,19,-2), head=(5,25,0),
                  hand_r=(.43,.19,1.16), fist_r=.12)),
         (14, dict(pelvis=(-.04,-.02,.856), spine=(5,25,-4), head=(12,35,-2),
-                  hand_r=(.54,.33,1.56), elbow_r=(.81,-.26,-.32), fist_r=.10)),
+                  hand_r=(.48,.35,1.53), elbow_r=(.57,-.27,-.78), fist_r=.10)),
         (21, dict(spine=(2,14,-1), head=(6,23,0), hand_r=(.47,.24,1.37), fist_r=.36)),
     ]),
     "Cody_Match_Count_Reset": (cody, 21, [
         (6, dict(pelvis=(-.047,.035,.76), spine=(-19,4,0), head=(-14,13,1),
-                 hand_r=(.30,.21,.82), hand_l=(-.27,.24,.88))),
+                 hand_r=(.32,.25,.85), hand_l=(-.31,.27,.91),
+                 elbow_r=(.42,-.45,-.77), elbow_l=(-.42,-.45,-.77))),
         (11, dict(pelvis=(-.034,.026,.788), spine=(-13,2,1), head=(-4,8,-1),
-                  hand_r=(.28,.23,.91))),
+                  hand_r=(.30,.25,.94), hand_l=(-.30,.26,.96))),
         (16, dict(head=(6,3,0), spine=(-8,7,0))),
     ]),
     "Cody_Match_Dusty_Glance": (cody, 20, [
         (5, dict(pelvis=(-.034,.012,.826), spine=(-4,13,-1), head=(8,3,0),
-                 hand_r=(.23,.24,1.30), fist_r=.35)),
+                 hand_r=(.28,.28,1.25), elbow_r=(.51,-.30,-.80), fist_r=.35)),
         (10, dict(pelvis=(-.026,.001,.844), spine=(4,8,-3), head=(22,6,-1),
-                  hand_r=(.18,.27,1.42), elbow_r=(.69,-.32,-.31), fist_r=.54)),
-        (15, dict(head=(8,3,0), hand_r=(.21,.22,1.22), fist_r=.33)),
+                  hand_r=(.25,.31,1.36), elbow_r=(.55,-.28,-.77), fist_r=.54)),
+        (15, dict(head=(8,3,0), hand_r=(.28,.26,1.19), fist_r=.33)),
     ]),
     "Roman_Victory_Fist": (roman, 66, [
         (12, dict(pelvis=(.035,-.035,.835), spine=(-11,-7,-2), head=(-11,3,0),
@@ -92,10 +94,10 @@ motions = {
         (10, dict(pelvis=(-.035,.037,.782), spine=(-19,5,-3), head=(-12,3,0),
                   hand_l=(-.30,.20,.87), hand_r=(.21,.23,1.22), fist_r=.31)),
         (27, dict(pelvis=(-.032,.002,.86), spine=(5,14,-3), head=(10,15,-2),
-                  hand_r=(.49,.20,1.92), elbow_r=(.79,-.18,-.22), fist_r=.87,
+                  hand_r=(.44,.27,1.81), elbow_r=(.57,-.22,-.77), fist_r=.87,
                   hand_l=(-.39,.15,1.12))),
         (46, dict(pelvis=(-.034,-.006,.851), spine=(3,19,-4), head=(8,31,0),
-                  hand_r=(.49,.25,1.88), fist_r=.85, hand_l=(-.41,.15,1.13))),
+                  hand_r=(.44,.28,1.79), elbow_r=(.55,-.25,-.77), fist_r=.85, hand_l=(-.41,.15,1.13))),
         (58, dict(spine=(-3,12,0), head=(6,16,0), hand_r=(.41,.19,1.53), fist_r=.42)),
     ]),
 }
@@ -104,7 +106,10 @@ clips.clear_actions()
 poser = clips.RigPoser(arm)
 for name, (base, end, keys) in motions.items():
     frames = [(0, base), *((frame, pose(base, **changes)) for frame, changes in keys), (end, base)]
-    clips.author(poser, arm, name, frames, exact_timing=True).use_fake_user = True
+    action = clips.author(poser, arm, name, frames, exact_timing=True)
+    if name == "Cody_Match_Crowd_Rally":
+        ease_forearm_roll(clips, arm, action, end)
+    action.use_fake_user = True
 clips.drop_mesh()
 args.output.parent.mkdir(parents=True, exist_ok=True)
 clips.export(str(args.output.resolve()))

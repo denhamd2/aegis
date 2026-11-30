@@ -12,7 +12,7 @@ python3 ../merge_clips_glb.py \
   --clips entrance_animations_60fps.glb --out "$AEGIS_VALIDATED_RIG"
 ```
 
-The merge test reconstructed a source library from the available checkout and preserved all 365 existing slots. It compared each updated animation's key data and bone names and verified that ten clips were replaced and two appended. The Mac source library determines which clips are replacements there. The coat GLB swaps only the skirt from the Blender rebuild. A deep kneel still shows some intersection in the Blender preview.
+The merge test reconstructed a source library from the available checkout and preserved all 365 existing slots. It compared each updated animation's key data and bone names and verified that ten clips were replaced and two appended. The Mac source library determines which clips are replacements there. The coat GLB has the rebuilt skirt and the lapel strips now carry their jacket-edge skin weights. Waist and shoulder-plate gaps are still visible in some offline poses. [Cody pose and coat review](../match_poses/CODY_POSE_REVIEW.md)
 
 Check the retargeted poses on the live Cody and Roman meshes. The apron transform comes from the Unreal ring geometry. Use the existing Unreal director to map the supplied cue data to audio, Niagara and camera events. Verify the audible WHOA and the arms-open frame in a recording. The cue coordinates are starting positions relative to the modeled setup and need mapping to the live arena.
 

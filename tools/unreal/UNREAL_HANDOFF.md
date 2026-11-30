@@ -24,12 +24,30 @@ Record the fetched shared commit alongside the native Unreal commit in the integ
 | Swanton Bomb and Coffin Drop 1 | `3d33ac1` | Four staged roles. Both meet the defender on tick 72 from top-rope and ladder height in Blender. Integrate after the prior pair, calibrate the live trajectory and verify on both wrestler slots. [Back-first dives](aerial/BACK_FIRST_DIVES.md) |
 | Diving Headbutt 1, Diving Foot Stomp 1 and aerial roster assignments | This branch | Four staged roles. Blender confirmed the headbutt contact at both top-rope and ladder height and both boots hitting the torso on the stomp's contact frame. Bind the headbutt to Bryan Danielson and the top-rope stomp to Riho when available. Across all six staged moves, the roster data includes a Shooting Star alternate for Ricochet and a 450 alternate for Kenny. [Integration and review frames](aerial/HEADBUTT_AND_STOMP.md) · [Roster assignments](aerial/aerial_roster_assignments.json) |
 | Six-move aerial review | This branch | Revisions to all three pairs after independent comparison with the supplied Fight Forever footage. The owner reports most moves are already integrated. Check the existing native binds and reimport matching roles in place with their revised launch and recovery cues. [Scores, reference times and upgrade notes](aerial/AERIAL_REVIEW.md) |
+| Cody pose deformation review | This branch | Five independent review rounds covered 30 Cody actions. Apply the 14-action axial fit after the earlier Cody packs, and reimport the entrance coat's lapel binding. Check the existing Cody-specific retarget pose, coat and turnbuckle contacts in the live arena. [Scores and Cody-only import order](match_poses/CODY_POSE_REVIEW.md) |
 | Two-sided ladder and table coverage | `4e30226` | Revised Blender prop with nine treads on each side, side and upper occupancy, top pose, hand drag, full paired aerial selection and confirmed table-break inserts. Bind the prop markers, IK and current match states. [Set-piece handoff](set_pieces/README.md) |
 | Roman's guillotine and neutral wrestling stances | `751a887` | Two guillotine roles and four planted idle loops. Bind the neutral and roster profiles, and keep the guard for active defense. Retarget the hold on Roman, align both actors at the supplied offsets and verify cancellation and Down. [Match poses](match_poses/README.md) |
 | Roman and Cody's gestures, winner poses and move routes | This branch | Eight contextual gestures and two winner clips. The audit covers 33 Roman and 32 Cody move IDs and repairs three distinct exporter mappings. Native AI routing and the Crossbody, top-rope Moonsault and Figure Four sequence handlers need verification. [Mannerisms and move coverage](match_poses/MATCH_MANNERISMS.md) |
 | Move-sync audit and referee regression cases | `3c16b24` | The serializers keep all five counter windows and omit the counter destinations, grip rules and landing orientation fields. Verify and close the gaps in the live tables and consumers. The ten referee and rope-run cases are ready to run in both slot orders. [Audit and cases](MATCH_PARITY_CASES.md) |
 
 The combined animation merge rehearsal retained the 365 original indices and appended nine roles. Use the live Mac project's last imported GLB as the authority for reimport indices and check each replacement before reimporting.
+
+## Cody pose pickup
+
+1. Check the existing Cody animation bindings in the live Unreal project. For
+   any of the revised clips already imported, replace the source action at
+   its current index. Use the current native import GLB as the index reference.
+2. Apply the updated `match_poses/match_mannerisms_60fps.glb`, then
+   `match_poses/cody_pose_repairs_60fps.glb`, then
+   `match_poses/cody_axial_pose_fit_60fps.glb`. Scope both Cody packs to Cody
+   where clip names are shared. Reimport `entrance/cody_coat.glb` on the same
+   evaluated skeleton as Cody's skin.
+3. Capture the kneel, high WHOA, rope step into moonsault, and victory return
+   on the live mesh. Check elbow direction, wrists on the turnbuckle, coat
+   edges, and blends to neutral. Check the WHOA opening at tick 22 and the coat
+   handoff at tick 96. Record the source and native commits before packaging.
+   The scorecard records the remaining shoulder strain and coat gaps.
+   [Cody scorecard and retarget notes](match_poses/CODY_POSE_REVIEW.md)
 
 ## Spotlight beams and match checks
 
