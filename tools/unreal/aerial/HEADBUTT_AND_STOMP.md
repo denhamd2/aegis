@@ -8,16 +8,17 @@ respond distinctly and settle back into Down.
 
 | Move | Takeoff | Contact | End | Launch options |
 |---|---:|---:|---:|---|
-| Diving Headbutt 1 | 22 | 70 | 118 | Top rope, ladder after a native clearance check |
-| Diving Foot Stomp 1 | 22 | 66 | 108 | Top rope |
+| Diving Headbutt 1 | 32 | 70 | 118 | Top rope, ladder after a native clearance check |
+| Diving Foot Stomp 1 | 28 | 66 | 108 | Top rope |
 
 The move identities come from the Fight Forever catalogue. AEW's own match
 records describe Bryan Danielson landing the diving headbutt and Riho
 attempting a diving double stomp that her opponent evades. These inform
-the distinct silhouettes and the possibility of a miss. The full
-owner-supplied game compilation was unavailable for frame-by-frame comparison.
+the distinct silhouettes and the possibility of a miss. The independent
+review compares both moves with the supplied game footage.
 [Catalogue](../../../gauntlet/refs/ff_review/aerial_moves.md) · [Danielson match](https://www.allelitewrestling.com/post/aew-revolution-2023-results)
 · [Riho match](https://www.allelitewrestling.com/post/aew-dynamite-big-business-results)
+· [Review evidence](AERIAL_REVIEW.md)
 
 ## Roster assignments
 
@@ -84,13 +85,14 @@ python3 verify_aerial_roster.py
 Blender's mesh check found first contact on tick 70 for the headbutt and tick
 66 for the stomp. The head reached the torso on tick 70 at both launch heights
 (137.5 and 264.18 cm), and both boots reached the torso on tick 66. The body
-overlap cleared after tick 74 for the headbutt and after tick 67 for the stomp.
+overlap cleared after tick 73 for the headbutt and after tick 67 for the stomp.
 All sampled recovery frames cleared the mat. The import merge retained 323
 animation indices in the rehearsal library and appended the four new roles.
 
 The test uses Kenny's mesh as attacker and Cody's as defender on a simplified
-launch block and mat. Before takeoff, the feet intersected the block by up to
-1.5 cm for the headbutt and 2.3 cm for the stomp. Check the real turnbuckle
-surface and foot placement in Unreal. The assigned wrestlers' retargeted
-meshes, native traversal, match AI and Mac packaging remain to be verified.
+launch block and mat. Before takeoff, sole clearance ranged from 0.1 to 1.9 cm
+for the headbutt and from −0.2 to 0.7 cm for the stomp. Check the real
+turnbuckle surface and foot placement in Unreal. The assigned wrestlers'
+retargeted meshes, native traversal, match AI and Mac packaging remain to
+be verified.
 [Headbutt frames](diving_headbutt_review.jpg) · [Stomp frames](diving_foot_stomp_review.jpg)

@@ -1,4 +1,5 @@
 import argparse
+from collections import Counter
 import json
 import math
 from pathlib import Path
@@ -7,6 +8,9 @@ import sys
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from review_pose import apply_pose, primary_bones
 
 p = argparse.ArgumentParser()
 p.add_argument("asset", type=Path)
@@ -47,12 +51,6 @@ for rig, source in ((arm_a, source_a), (arm_d, source_d)):
     dirs[rig] = (source, matched)
 clip = lambda name: next(a for a in bpy.data.actions if a.name in (name, name + "_Armature"))
 
-def apply_pose():
-    for rig, (source, bones) in dirs.items():
-        for bone in bones:
-            bone.matrix = source.pose.bones[bone.name].matrix
-            bpy.context.view_layer.update()
-
 def surface(mesh, graph):
     evaluated = mesh.evaluated_get(graph)
     obj = evaluated.to_mesh()
@@ -60,7 +58,7 @@ def surface(mesh, graph):
     obj.calc_loop_triangles()
     faces = [tuple(t.vertices) for t in obj.loop_triangles]
     evaluated.to_mesh_clear()
-    return vertices, BVHTree.FromPolygons(vertices, faces, all_triangles=True)
+    return vertices, BVHTree.FromPolygons(vertices, faces, all_triangles=True), faces
 
 cam = bpy.data.objects.new("Review", bpy.data.cameras.new("Review"))
 scene.collection.objects.link(cam)
@@ -80,38 +78,51 @@ scene.view_settings.view_transform = "Standard"
 bpy.ops.mesh.primitive_plane_add(size=12, location=(0,0,-.006))
 bpy.context.object.color = (.22,.22,.22,1)
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0,.05,.60))
-bpy.context.object.scale = (.51,.43,1.2)
-bpy.context.object.color = (.17,.18,.22,1)
+platform = bpy.context.object
+platform.color = (.17,.18,.22,1)
 
 graph = bpy.context.evaluated_depsgraph_get()
 report = {}
+errors = []
+attacker_bones = primary_bones(mesh_a)
 for m in data["moves"]:
     launch, hit, end = (m[key] for key in ("launch_tick","contact_tick","end_tick"))
     total = m["attacker_root_approach_cm"] / 100.0
+    support = m.get("takeoff_support_cm", 137.5) / 100
+    platform.scale = (.51, .43, support)
+    platform.location.z = support / 2
     source_a.animation_data.action = clip(m["attacker_clip"])
     source_d.animation_data_create().action = clip(m["defender_clip"])
-    arm_d.location = (0, -m["defender_root_forward_cm"]/100, 0)
+    arm_d.location = (-m.get("defender_root_right_cm", 0)/100, -m["defender_root_forward_cm"]/100, 0)
+    arm_d.rotation_mode = "XYZ"
     arm_d.rotation_euler.z = math.radians(m["defender_yaw_degrees_from_attacker"])
     findings = []
     angles = []
-    render_ticks = (8, launch, launch+10, launch+22, hit-8, hit, hit+9, hit+26)
+    bone_contacts = {}
+    render_ticks = (8, launch, launch+10, launch+22, hit-8, hit, hit+5, hit+12, end)
     for tick in range(end+1):
         scene.frame_set(tick)
         path = min(1, max(0, (tick-launch)/(hit-launch)))
         recovery = min(1,max(0,(tick-m["attacker_recovery_start_tick"]) /
                               (m["attacker_recovery_end_tick"]-m["attacker_recovery_start_tick"])))
         recovery = recovery*recovery*(3-2*recovery)
-        arm_a.location = (-m["attacker_root_recovery_right_cm"]/100*recovery, -total*path, 0)
+        along = m.get("attacker_recovery_along_travel_cm", 0) / 100 * recovery
+        arm_a.location = (-m["attacker_root_recovery_right_cm"]/100*recovery, -total*path-along, 0)
         sample = tick <= launch or tick % 4 == 0 or hit-6 <= tick <= end
         if sample or (args.render and tick in render_ticks):
-            apply_pose()
+            apply_pose(dirs)
         pelvis = source_a.pose.bones["pelvis"]
         stem = (pelvis.matrix @ pelvis.bone.matrix_local.inverted()).to_3x3() @ Vector((0,0,1))
         angles.append(math.atan2(stem.y, stem.z))
         if sample:
-            verts, tree = surface(mesh_a, graph)
-            _, receiver = surface(mesh_d, graph)
-            findings.append((tick, round(min(v.z for v in verts),3), len({i for i,j in tree.overlap(receiver)})))
+            verts, tree, attacker_faces = surface(mesh_a, graph)
+            defender, receiver, _ = surface(mesh_d, graph)
+            overlap = {i for i, _ in tree.overlap(receiver)}
+            findings.append((tick, round(min(v.z for v in verts), 3),
+                             len(overlap), round(min(v.z for v in defender), 3)))
+            if overlap:
+                touched = {v for i in overlap for v in attacker_faces[i]}
+                bone_contacts[tick] = Counter(attacker_bones[v] for v in touched)
         if tick in render_ticks and args.render:
             cam.location = (6, -1.15-total*path, 2.6)
             look = Vector((-.20, -1.50-total*path*.46, 1.70 if tick < hit-10 else .87))
@@ -120,12 +131,25 @@ for m in data["moves"]:
             bpy.ops.render.render(write_still=True)
     steps = [math.degrees(math.remainder(b-a, 2*math.pi)) for a,b in zip(angles[launch:hit],angles[launch+1:hit+1])]
     angle = sum(steps)
-    assert abs(angle - m["pitch_degrees"]) < 0.2
-    assert all(step * m["pitch_degrees"] > 0 for step in steps)
-    assert not any(intersections for tick, _, intersections in findings if tick < hit)
-    assert next(n for tick, _, n in findings if tick == hit) > 0
-    post = [d for tick, d, _ in findings if tick >= hit]
+    if abs(angle - m["pitch_degrees"]) >= 0.2 or any(step * m["pitch_degrees"] <= 0 for step in steps):
+        errors.append((m["move"], "rotation", angle))
+    contacts = [tick for tick, _, n, _ in findings if n]
+    if contacts != [hit]:
+        errors.append((m["move"], "single chest contact followed by a clear exit", contacts))
+    if not {"spine_01", "spine_02", "spine_03"}.intersection(bone_contacts.get(hit, {})):
+        errors.append((m["move"], "first chest contact", bone_contacts.get(hit, {})))
+    post = [d for tick, d, _, _ in findings if tick >= hit]
+    defender_min = min(d for _, _, _, d in findings)
+    launch_clearances = [d - support for tick, d, _, _ in findings if tick <= launch]
+    if not -0.035 <= min(launch_clearances) or max(launch_clearances) > 0.045:
+        errors.append((m["move"], "launch support clearance", launch_clearances))
+    if min(post) < -0.01 or defender_min < -0.01:
+        errors.append((m["move"], "mat clearance", min(post), defender_min))
     print(m["move"], "rotation", round(angle, 1), "max degrees/tick", round(max(map(abs, steps)), 2),
           "post-contact minimum (cm)", round(100*min(post), 1), flush=True)
-    report[m["move"]] = {"rotation_degrees": angle, "sample_tick_depth_intersecting_faces": findings}
+    report[m["move"]] = {"rotation_degrees": angle,
+                         "launch_support_clearance_cm": [100 * min(launch_clearances), 100 * max(launch_clearances)],
+                         "attacker_contact_bones": bone_contacts,
+                         "sample_tick_clearance_intersections_defender_clearance": findings}
 (args.output/"report.json").write_text(json.dumps(report,indent=2)+"\n")
+assert not errors, errors

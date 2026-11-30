@@ -8,8 +8,8 @@ Each defender compresses on the shared impact tick and returns to Down.
 
 | Move | Takeoff | First contact | End | Attack pitch |
 |---|---:|---:|---:|---|
-| Swanton Bomb | 22 | 72 | 116 | 270° forward |
-| Coffin Drop 1 | 28 | 72 | 118 | 90° backward |
+| Swanton Bomb | 26 | 72 | 116 | 270° forward |
+| Coffin Drop 1 | 34 | 72 | 118 | 90° backward |
 
 The source pack contains four roles. Give each move its own entry-facing
 requirement, travel direction and recovery path. Keep the attacker rooted at
@@ -42,7 +42,9 @@ before contact. It uses the original authored clock. Native climb, launch
 timing, ladder collision, retargeting, both slot orders, model-specific fits
 and Mac packaging remain open.
 
-Animations are original source work informed by the move descriptions and
-reference catalogue. A frame-by-frame comparison with the user's complete
-Fight Forever compilation remains open. [Reference catalogue](../../../gauntlet/refs/ff_review/aerial_moves.md)
-· [Owner-supplied compilation](https://drive.google.com/file/d/1SYI-phi8Ci-WmbtxqtFEswarYHfhKGqc/view)
+The independent review compared the original Aegis motion with the user's
+Fight Forever footage. Aegis keeps `ff_coffin_drop_1` as its stable identifier
+for the grounded-target move. The compilation shows Darby using both a
+standing-target version and a grounded-target version. Use the grounded
+sequence for this move and keep standing targets out of its eligibility.
+[Review evidence](AERIAL_REVIEW.md)

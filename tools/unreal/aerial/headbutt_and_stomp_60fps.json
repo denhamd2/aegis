@@ -7,7 +7,7 @@
       "move_definition_id": "diving_headbutt_1",
       "attacker_clip": "Diving_Headbutt_1_Attacker",
       "defender_clip": "Diving_Headbutt_1_Defender",
-      "launch_tick": 22,
+      "launch_tick": 32,
       "contact_tick": 70,
       "end_tick": 118,
       "reversal_window": [
@@ -19,7 +19,7 @@
       "attacker_root_recovery_right_cm": 121,
       "attacker_recovery_along_travel_cm": -30,
       "attacker_recovery_start_tick": 70,
-      "attacker_recovery_end_tick": 86,
+      "attacker_recovery_end_tick": 84,
       "defender_root_forward_cm": 236,
       "defender_yaw_degrees_from_attacker": 90,
       "defender_root_right_cm": 0,
@@ -36,7 +36,7 @@
       "move_definition_id": "diving_foot_stomp_1",
       "attacker_clip": "Diving_Foot_Stomp_1_Attacker",
       "defender_clip": "Diving_Foot_Stomp_1_Defender",
-      "launch_tick": 22,
+      "launch_tick": 28,
       "contact_tick": 66,
       "end_tick": 108,
       "reversal_window": [

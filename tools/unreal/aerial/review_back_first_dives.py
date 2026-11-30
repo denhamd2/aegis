@@ -8,6 +8,9 @@ import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from review_pose import apply_pose, primary_bones
+
 p = argparse.ArgumentParser()
 p.add_argument("asset", type=Path)
 p.add_argument("output", type=Path)
@@ -52,18 +55,6 @@ for rig, source in ((arm_a, source_a), (arm_d, source_d)):
     dirs[rig] = (source, matched)
 clip = lambda name: next(a for a in bpy.data.actions if a.name in (name, name + "_Armature"))
 
-def apply_pose():
-    for rig, (source, bones) in dirs.items():
-        target = {bone.name: source.pose.bones[bone.name].matrix.copy() for bone in bones}
-        for bone in bones:
-            inherited = {}
-            if bone.parent:
-                inherited["parent_matrix"] = target.get(bone.parent.name, bone.parent.matrix)
-                inherited["parent_matrix_local"] = bone.parent.bone.matrix_local
-            bone.matrix_basis = bone.bone.convert_local_to_pose(
-                target[bone.name], bone.bone.matrix_local, invert=True, **inherited)
-    bpy.context.view_layer.update()
-
 def surface(mesh, graph):
     evaluated = mesh.evaluated_get(graph)
     obj = evaluated.to_mesh()
@@ -72,12 +63,6 @@ def surface(mesh, graph):
     faces = [tuple(t.vertices) for t in obj.loop_triangles]
     evaluated.to_mesh_clear()
     return vertices, BVHTree.FromPolygons(vertices, faces, all_triangles=True), faces
-
-
-def primary_bones(mesh):
-    names = [group.name for group in mesh.vertex_groups]
-    return [names[max(v.groups, key=lambda g: g.weight).group] if v.groups else ""
-            for v in mesh.data.vertices]
 
 
 def triangle_bones(triangle, bones):
@@ -140,7 +125,7 @@ for m in moves:
         arm_a.location = (-m["attacker_root_recovery_right_cm"]/100*recovery, -total*path-along, lift)
         sample = tick <= launch or tick % 4 == 0 or hit-6 <= tick <= end
         if sample or (args.render and tick in render_ticks):
-            apply_pose()
+            apply_pose(dirs)
         pelvis = source_a.pose.bones["pelvis"]
         stem = (pelvis.matrix @ pelvis.bone.matrix_local.inverted()).to_3x3() @ Vector((0,0,1))
         angles.append(math.atan2(stem.y, stem.z))
@@ -178,7 +163,8 @@ for m in moves:
     contacts = [tick for tick, _, count, _ in findings if count]
     post = [d for tick, d, _, _ in findings if tick >= hit]
     defender_min = min(d for _, _, _, d in findings)
-    takeoff_min = min(d for tick, d, _, _ in findings if tick <= launch)
+    launch_clearances = [d - support for tick, d, _, _ in findings if tick <= launch]
+    launch_min, launch_max = min(launch_clearances), max(launch_clearances)
     if abs(angle - m["pitch_degrees"]) >= 0.2:
         errors.append((m["move"], "rotation", angle))
     if not primary_a and any(step * m["pitch_degrees"] <= 0 for step in steps):
@@ -189,14 +175,15 @@ for m in moves:
         expected = set(m["contact_groups"])
         if not expected <= set(group_contacts.get(hit, [])):
             errors.append((m["move"], "authored contact regions", group_contacts))
-        if not -0.035 <= takeoff_min - support <= 0.04:
-            errors.append((m["move"], "initial support clearance", takeoff_min - support))
+    if not -0.035 <= launch_min or launch_max > 0.045:
+        errors.append((m["move"], "launch support clearance", launch_min, launch_max))
     if min(post) < -0.01 or defender_min < -0.01:
         errors.append((m["move"], "mat clearance", min(post), defender_min))
     print("contact samples", [(t,z,n) for t,z,n,_ in findings if n], flush=True)
     print(m["move"], "rotation", round(angle, 1), "max degrees/tick", round(max(map(abs, steps)), 2),
           "post-contact minimum (cm)", round(100*min(post), 1), flush=True)
     report[m["move"]] = {"rotation_degrees": angle, "launch_support_cm": support * 100,
+                         "launch_support_clearance_cm": [100 * launch_min, 100 * launch_max],
                          "contact_bones_on_defender_torso": group_contacts,
                          "sample_tick_clearance_intersections_defender_clearance": findings}
 (args.output/"report.json").write_text(json.dumps(report,indent=2)+"\n")

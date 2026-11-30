@@ -6,6 +6,9 @@ import sys
 
 from math import sin, pi
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from author_aerial_pair import TOP_ROPE_ANKLE_HEIGHT, TOP_ROPE_LAUNCH_LIFT, ground_supine, plant_launch
+
 
 def ease(value):
     t = min(1.0, max(0.0, value))
@@ -17,25 +20,30 @@ def dive(clips, kind, launch, hit, end):
     ready = clips.pose(clips.CODY_STAND,
         pelvis=(0.0, -0.01, 1.98), hips=(-5, 0, 0), spine=(-6, 0, 0),
         head=(-4, 0, 0), hand_r=(0.34, 0.06, 2.06), hand_l=(-0.34, 0.06, 2.06),
-        foot_r=(0.19, 0.0, 1.375), foot_l=(-0.19, 0.0, 1.375),
+        foot_r=(0.19, 0.0, TOP_ROPE_ANKLE_HEIGHT), foot_l=(-0.19, 0.0, TOP_ROPE_ANKLE_HEIGHT),
         ankle_r=(0, 0, 0), ankle_l=(0, 0, 0), clav_follow=False)
     keys = [(0, ready)]
     if coffin:
+        keys[0] = (0, clips.pose(ready, head=(-6, 11, 0), hand_r=(0.32, 0.05, 1.88),
+                                hand_l=(-0.30, 0.05, 1.90)))
         keys.extend([
             (6, clips.pose(ready, pelvis=(0.0, 0.0, 2.02), hips=(0, 0, 0),
-                           hand_r=(0.51, 0.02, 2.31), hand_l=(-0.51, 0.02, 2.31))),
+                           hand_r=(0.49, 0.04, 2.10), hand_l=(-0.51, 0.02, 2.12))),
             (launch-4, clips.pose(ready, pelvis=(0.0, 0.0, 1.86), hips=(4, 0, 0), spine=(6, 0, 0),
-                                  hand_r=(0.35, 0.10, 2.24), hand_l=(-0.35, 0.10, 2.24))),
+                                  hand_r=(0.42, 0.12, 2.14), hand_l=(-0.45, 0.10, 2.08))),
+            (launch, clips.pose(ready, pelvis=(0.0, 0.0, 2.10), hips=(0, 0, 0),
+                               hand_r=(0.43, 0.12, 2.38), hand_l=(-0.48, 0.12, 2.34))),
         ])
     else:
         keys.extend([
-            (5, clips.pose(ready, pelvis=(0.0, -0.15, 1.80), hips=(-19, 0, 0), spine=(-16, 0, 0),
+            (launch-6, clips.pose(ready, pelvis=(0.0, -0.15, 1.80), hips=(-19, 0, 0), spine=(-16, 0, 0),
                            hand_r=(0.35, -0.33, 1.84), hand_l=(-0.35, -0.33, 1.84))),
             (launch-3, clips.pose(ready, pelvis=(0.0, 0.02, 1.96), hips=(-12, 0, 0),
                                   hand_r=(0.44, 0.25, 2.30), hand_l=(-0.44, 0.25, 2.30))),
+            (launch, clips.pose(ready, pelvis=(0.0, 0.0, 2.10), hips=(0, 0, 0),
+                               hand_r=(0.54, 0.20, 2.52), hand_l=(-0.52, 0.20, 2.48))),
         ])
-    keys.append((launch, clips.pose(ready, pelvis=(0.0, 0.0, 2.10), hips=(0,0,0),
-                                   hand_r=(0.42, 0.12, 2.51), hand_l=(-0.42, 0.12, 2.51))))
+    keys = plant_launch(clips, keys, TOP_ROPE_LAUNCH_LIFT)
     landing_height = 0.456 if coffin else 0.453
     for frame in range(launch+1, hit):
         t = (frame-launch) / (hit-launch)
@@ -43,17 +51,18 @@ def dive(clips, kind, launch, hit, end):
             # A mostly straight backward fall. The arms pull in toward the
             # torso as the body tips and then brace out at contact.
             pitch = 90.0 * ease(t)
-            tuck = 0.08 * sin(pi * t)
-            reach = 0.30 - 0.15 * sin(pi * t)
+            tuck = 0.05 * sin(pi * t)
+            reach = 0.40 - 0.23 * ease(t / 0.5) + 0.13 * ease((t-0.68)/0.32)
             arc = 0.58
         else:
             # Travel first, then accelerate the forward rotation. The hips
             # and legs open again before the back meets the defender.
             pitch = -270.0 * (0.12*t + 0.88*ease((t-0.12)/0.88))
             tuck = 0.72 * ease((t-0.26)/0.31) * (1-ease((t-0.79)/0.21))
-            reach = 0.35 - 0.14 * tuck + 0.10 * (1-ease(t / 0.25))
+            reach = 0.35 - 0.14 * tuck + 0.19 * (1-ease(t / 0.25))
             arc = 0.91
         height = 2.10*(1-t) + landing_height*t + 4*arc*t*(1-t)
+        height += TOP_ROPE_LAUNCH_LIFT * (1.0 - ease(t / 0.52))
         keys.append((frame, clips._body(
             (pitch, 0.0, 0.0), (0.0, 0.0, height),
             hand_r=(reach, 0.21+0.12*tuck, 0.27+0.1*(1-t)),
@@ -110,13 +119,7 @@ def sell_back_first(clips, hit, end):
                           hand_l=(0.44, 0.09, 0.14), foot_r=(-0.18, -0.77, 0.13))),
         (end, clips.S()),
     ]
-    # Solve the supine back and boots separately so herding the whole actor
-    # up out of the mat doesn't leave the hands floating.
-    for _, pose in keys:
-        for joint, shift in (("pelvis", 0.10), ("foot_l", 0.116), ("foot_r", 0.116)):
-            x, y, z = pose[joint]
-            pose[joint] = (x, y, z + shift)
-    return keys
+    return ground_supine(keys)
 
 
 def main():
@@ -133,8 +136,8 @@ def main():
     poser = clips.RigPoser(arm)
     cues = []
     for kind, move_id, name, launch, hit, end, distance, defender, turn, direction in (
-        ("swanton-bomb", "ff_swanton_bomb", "Swanton_Bomb", 11, 36, 58, 247, 219, -270, 1),
-        ("coffin-drop", "ff_coffin_drop_1", "Coffin_Drop_1", 14, 36, 59, 200, 234, 90, -1),
+        ("swanton-bomb", "ff_swanton_bomb", "Swanton_Bomb", 13, 36, 58, 247, 219, -270, 1),
+        ("coffin-drop", "ff_coffin_drop_1", "Coffin_Drop_1", 17, 36, 59, 200, 234, 90, -1),
     ):
         if args.move and args.move != kind:
             continue
@@ -150,7 +153,7 @@ def main():
             "attacker_recovery_start_tick": 2*hit,
             "attacker_recovery_end_tick": 2*(hit+11), "attacker_recovery_along_travel_cm": 38,
             "defender_root_forward_cm": defender, "defender_yaw_degrees_from_attacker": 90,
-            "pitch_degrees": turn, "takeoff_support_cm": 137.5,
+            "pitch_degrees": turn, "takeoff_support_cm": 137.5, "required_opponent_state": "grounded",
         })
     clips.drop_mesh()
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -5,9 +5,10 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from author_aerial_pair import plant_launch
 from author_back_first_dives import ease, sell_back_first
 
-ANKLE_AT_LAUNCH = 1.534
+ANKLE_AT_LAUNCH = 1.537
 
 
 def takeoff(clips, launch, stomp):
@@ -16,17 +17,17 @@ def takeoff(clips, launch, stomp):
         hand_r=(0.32, 0.16, 2.13), hand_l=(-0.34, 0.13, 2.16),
         foot_r=(0.17, -0.01, ANKLE_AT_LAUNCH), foot_l=(-0.17, 0.025, ANKLE_AT_LAUNCH),
         ankle_r=(0, 0, 0), ankle_l=(0, 0, 0), clav_follow=False)
-    return [
+    return plant_launch(clips, [
         (0, ready),
-        (5, clips.pose(ready, pelvis=(0.0, -0.11, 1.96), hips=(-21, 0, 0),
+        (launch-6, clips.pose(ready, pelvis=(0.0, -0.11, 1.96), hips=(-21, 0, 0),
                        hand_r=(0.34, -0.27, 2.06), hand_l=(-0.33, -0.29, 2.08))),
         (launch - 3, clips.pose(ready, pelvis=(0.0, 0.04, 2.01), hips=(-17, 0, 0),
                                 hand_r=(0.42, 0.16, 2.27), hand_l=(-0.42, 0.17, 2.26))),
         (launch, clips.pose(ready, pelvis=(0.0, 0.055, 2.19),
                             hips=(0, 0, 0), spine=(-3, 0, 0),
-                            hand_r=(0.37, 0.11, 2.68 if stomp else 2.48),
-                            hand_l=(-0.38, 0.13, 2.65 if stomp else 2.50))),
-    ]
+                            hand_r=(0.37 if stomp else 0.56, 0.11, 2.68 if stomp else 2.43),
+                            hand_l=(-0.38 if stomp else -0.55, 0.13, 2.65 if stomp else 2.46))),
+    ])
 
 
 def headbutt(clips, launch, hit, end):
@@ -37,10 +38,12 @@ def headbutt(clips, launch, hit, end):
         across = ease(t / 0.76)
         pitch = -99 * (0.20 * t + 0.80 * across)
         tuck = 0.23 * ease(t / 0.32) * (1.0 - ease((t - 0.44) / 0.56))
+        open_arms = 0.15 * (1.0 - ease(t / 0.31))
+        guard = ease(t / 0.33) * (1.0 - ease((t - 0.60) / 0.40))
         height = 2.19 * (1 - t) + land_z * t + 3.15 * t * (1 - t)
         body = clips._body((pitch, 0, 0), (0.0, 0.055 * (1 - t), height),
-            hand_r=(0.40 + 0.18 * across, 0.16, 0.49 - 0.10 * across),
-            hand_l=(-0.40 - 0.18 * across, 0.14, 0.51 - 0.10 * across),
+            hand_r=(0.40 + open_arms + 0.18 * across - 0.10 * guard, 0.16, 0.49 - 0.10 * across - 0.12 * guard),
+            hand_l=(-0.40 - open_arms - 0.18 * across + 0.10 * guard, 0.14, 0.51 - 0.10 * across - 0.11 * guard),
             foot_r=(0.17, 0.08 + tuck, -0.80 + tuck),
             foot_l=(-0.17, 0.07 + tuck, -0.80 + tuck),
             elbow_r=(0.77, -0.31, -0.42), elbow_l=(-0.77, -0.31, -0.42),
@@ -56,8 +59,8 @@ def headbutt(clips, launch, hit, end):
         knee_r=(0.19, 0.35, -0.65), knee_l=(-0.19, 0.35, -0.65),
         free_feet=True, clav_follow=False)
     return keys + [
-        (hit+2, clips.pose(brace, pelvis=(0.0, 0.0, 0.72), hips=(-92, 0, 7),
-                            hand_r=(0.55, 0.41, 0.39), hand_l=(-0.53, 0.40, 0.40))),
+        (hit+2, clips.pose(brace, pelvis=(0.0, 0.0, 0.77), hips=(-88, 0, 13),
+                            hand_r=(0.54, 0.34, 0.30), hand_l=(-0.57, 0.39, 0.42))),
         (hit+6, brace),
         (hit+12, clips.pose(brace, pelvis=(0.04, 0.04, 0.53), hips=(-55, -3, 19),
                             hand_r=(0.25, 0.51, 0.67), hand_l=(-0.36, 0.36, 0.28),
@@ -93,7 +96,7 @@ def stomp(clips, launch, hit, end):
             ankle_r=(0, 0, 0), ankle_l=(0, 0, 0), clav_follow=False, fist_l=0.16, fist_r=0.16)))
     last = keys[-1][1]
     return keys + [
-        (hit+2, clips.pose(last, pelvis=(0.01, 0.015, 1.06), hips=(-17, 0, 1), spine=(-18, 0, 1),
+        (hit+2, clips.pose(last, pelvis=(0.01, 0.015, 1.035), hips=(-19, 0, 1), spine=(-21, 0, 1),
                             hand_r=(0.48, 0.24, 1.17), hand_l=(-0.48, 0.25, 1.18),
                             foot_r=(0.16, 0.07, 0.56), foot_l=(-0.16, 0.09, 0.57))),
         (hit+6, clips.pose(last, pelvis=(0.04, 0.03, 1.04), hips=(-22, -7, 5), spine=(-19, 3, 1),
@@ -117,7 +120,7 @@ def defender(clips, hit, end, stomp_move):
         # lane. The knees react after the torso and settle into Down.
         frame, base = keys[3]
         keys[3] = (frame, clips.pose(base, head=(-22, 4, 0), spine=(-12, -3, 0),
-                          foot_r=(-0.21, -0.61, 0.35), foot_l=(0.22, -0.65, 0.34)))
+                          foot_r=(-0.22, -0.60, 0.40), foot_l=(0.22, -0.64, 0.38)))
     return keys
 
 
@@ -139,7 +142,7 @@ def main():
         ("Diving_Foot_Stomp_1", "diving_foot_stomp_1", stomp, 33, 54, 137, 145, 44, 94,
          -8, ["foot_l", "foot_r"], False),
     ):
-        launch = 11
+        launch = 16 if ladder else 14
         for role, keys in (("Attacker", attack(clips, launch, hit, end)),
                            ("Defender", defender(clips, hit, end, attack is stomp))):
             clips.author(poser, arm, f"{name}_{role}", keys, exact_timing=True).use_fake_user = True
@@ -152,7 +155,7 @@ def main():
             "attacker_root_approach_cm": travel, "travel_relative_to_attacker_forward": 1,
             "attacker_root_recovery_right_cm": side_exit, "attacker_recovery_along_travel_cm": along_exit,
             "attacker_recovery_start_tick": 2 * hit,
-            "attacker_recovery_end_tick": 2 * (hit + (8 if ladder else 11)),
+            "attacker_recovery_end_tick": 2 * (hit + (7 if ladder else 11)),
             "defender_root_forward_cm": target, "defender_yaw_degrees_from_attacker": 90,
             "defender_root_right_cm": 24 if attack is stomp else 0,
             "contact_groups": regions, "pitch_degrees": turn, "takeoff_support_cm": 137.5,

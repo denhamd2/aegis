@@ -6,7 +6,7 @@
       "move_id": "ff_swanton_bomb",
       "attacker_clip": "Swanton_Bomb_Attacker",
       "defender_clip": "Swanton_Bomb_Defender",
-      "launch_tick": 22,
+      "launch_tick": 26,
       "contact_tick": 72,
       "end_tick": 116,
       "attacker_root_approach_cm": 247,
@@ -18,14 +18,15 @@
       "defender_root_forward_cm": 219,
       "defender_yaw_degrees_from_attacker": 90,
       "pitch_degrees": -270,
-      "takeoff_support_cm": 137.5
+      "takeoff_support_cm": 137.5,
+      "required_opponent_state": "grounded"
     },
     {
       "move": "coffin-drop",
       "move_id": "ff_coffin_drop_1",
       "attacker_clip": "Coffin_Drop_1_Attacker",
       "defender_clip": "Coffin_Drop_1_Defender",
-      "launch_tick": 28,
+      "launch_tick": 34,
       "contact_tick": 72,
       "end_tick": 118,
       "attacker_root_approach_cm": 200,
@@ -37,7 +38,8 @@
       "defender_root_forward_cm": 234,
       "defender_yaw_degrees_from_attacker": 90,
       "pitch_degrees": 90,
-      "takeoff_support_cm": 137.5
+      "takeoff_support_cm": 137.5,
+      "required_opponent_state": "grounded"
     }
   ]
 }
