@@ -88,7 +88,7 @@ def hold(clips, pelvis, body, neck):
         fist_r=0.51, fist_l=0.81, clav_carry=True)
 
 
-def guillotine(clips, poser, arm, neutral):
+def guillotine(clips, poser, arm, neutral, finish_attacker=None, adjust_attacker=None):
     receive = defender(clips, neutral["Idle_Ready"][0][1])
     clips.author(poser, arm, "Guillotine_Defender", receive, exact_timing=True).use_fake_user = True
     scene = clips.bpy.context.scene
@@ -123,7 +123,12 @@ def guillotine(clips, poser, arm, neutral):
         (53, clips.pose(ready, pelvis=(0.02, -0.02, 0.84))),
         (END, ready),
     ])
-    clips.author(poser, arm, "Guillotine_Attacker", attack, exact_timing=True).use_fake_user = True
+    if adjust_attacker:
+        attack = adjust_attacker(attack)
+    action = clips.author(poser, arm, "Guillotine_Attacker", attack, exact_timing=True)
+    if finish_attacker:
+        finish_attacker(clips, arm, action, END)
+    action.use_fake_user = True
 
 
 def main():

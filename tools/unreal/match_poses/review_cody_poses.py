@@ -57,11 +57,11 @@ def positions(mesh, graph):
     return vertices.reshape(-1, 3)
 
 
-def edge_samples(mesh):
+def edge_samples(mesh, measured_bones=ANGLE_NAMES):
     groups = [group.name for group in mesh.vertex_groups]
-    weights = np.array([any(item.weight >= 0.35 and groups[item.group] in ANGLE_NAMES
+    weights = np.array([any(item.weight >= 0.35 and groups[item.group] in measured_bones
                             for item in vertex.groups) for vertex in mesh.data.vertices])
-    edges = np.array([tuple(edge.vertices) for edge in mesh.data.edges])
+    edges = np.asarray([tuple(edge.vertices) for edge in mesh.data.edges], dtype=int).reshape(-1, 2)
     edges = edges[weights[edges].any(axis=1)]
     matrix = np.empty(len(mesh.data.vertices) * 3, dtype=np.float32)
     mesh.data.vertices.foreach_get("co", matrix)
@@ -100,7 +100,7 @@ def retarget_pose(models):
     bpy.context.view_layer.update()
 
 
-def review(args):
+def review(args, profile=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.fps = 60
@@ -121,11 +121,22 @@ def review(args):
     camera.data.ortho_scale = 2.46
     transfer = apply_pose if args.absolute else retarget_pose
 
-    with_args = (
-        (args.legacy, LEGACY), (HERE.parent / "entrance" / "entrance_animations_60fps.glb", ENTRANCE),
-        (HERE / "match_poses_60fps.glb", STANCE), (HERE / "match_mannerisms_60fps.glb", MATCH),
-        *((revised, tuple(ENTRANCE + LEGACY + STANCE + MATCH)) for revised in args.revision),
-    )
+    if profile is None:
+        profile = {
+            "packs": ((args.legacy, LEGACY),
+                      (HERE.parent / "entrance" / "entrance_animations_60fps.glb", ENTRANCE),
+                      (HERE / "match_poses_60fps.glb", STANCE),
+                      (HERE / "match_mannerisms_60fps.glb", MATCH)),
+            "actions": ENTRANCE + LEGACY + STANCE + MATCH,
+            "coat_actions": COAT_ACTIONS,
+            "left_views": LEFT_VIEW,
+        }
+    actions = profile["actions"]
+    default_scale = profile.get("camera_scale", 2.46)
+    transfer = profile.get("transfer", transfer)
+    native_names = profile.get("bone_map", {})
+    measured_bones = tuple(native_names.get(name, name) for name in ANGLE_NAMES)
+    with_args = (*profile["packs"], *((path, actions) for path in args.revision))
     sources = {}
     revised_names = set()
     for path, allowed in with_args:
@@ -141,27 +152,59 @@ def review(args):
                 if path in args.revision:
                     revised_names.add(name)
 
-    cody, skin = import_rig(args.cody, (0.64, 0.44, 0.32))
-    coat, jacket = import_rig(args.coat, (0.18, 0.35, 0.62))
-    actor_mesh = max(skin, key=lambda obj: len(obj.data.vertices))
-    edges, lengths = edge_samples(actor_mesh)
-    fitter = CodyRollFitter(cody, actor_mesh, edges, lengths) if args.fit_rolls else None
+    actor, skin = import_rig(args.actor, (0.64, 0.44, 0.32))
+    coat, jacket = import_rig(args.coat, (0.18, 0.35, 0.62)) if args.coat else (None, [])
+    partner_path = profile.get("partner")
+    partner, partner_meshes = import_rig(partner_path, (0.24, 0.42, 0.64)) if partner_path else (None, [])
+    hidden = profile.get("hidden_meshes", ())
+    for mesh in skin:
+        mesh.hide_render = mesh.data.name.split(".")[0] in hidden
+    if native_names:
+        actor_mesh, edges, lengths = max(
+            ((mesh, *edge_samples(mesh, measured_bones)) for mesh in skin if not mesh.hide_render),
+            key=lambda item: len(item[1]))
+        actor = actor_mesh.find_armature()
+        actor_rigs = tuple(dict.fromkeys(mesh.find_armature() for mesh in skin if mesh.find_armature()))
+    else:
+        actor_mesh = max(skin, key=lambda obj: len(obj.data.vertices))
+        edges, lengths = edge_samples(actor_mesh)
+        actor_rigs = (actor,)
+    if not len(edges):
+        raise ValueError("The selected skin has no weighted upper-body edges")
+    fitter = CodyRollFitter(actor, actor_mesh, edges, lengths) if args.fit_rolls else None
     rolls = {}
     graph = bpy.context.evaluated_depsgraph_get()
     report = {}
-    for name in ENTRANCE + LEGACY + STANCE + MATCH:
+    for name in actions:
         if (args.move and name not in args.move) or (args.changed_only and name not in revised_names):
             continue
         source, action = sources[name]
         end = round(action.frame_range[1])
         start = round(action.frame_range[0])
         source.animation_data_create().action = action
-        active = (cody, coat) if name in COAT_ACTIONS else (cody,)
-        models = {rig: (source, [bone for parent in rig.pose.bones if parent.parent is None
-                                for bone in (parent, *parent.children_recursive)
-                                if source.pose.bones.get(bone.name)]) for rig in active}
-        cody.animation_data_clear()
-        coat.animation_data_clear()
+        active = (*actor_rigs, coat) if coat and name in profile["coat_actions"] else actor_rigs
+        bindings = {rig: source for rig in active}
+        pair = profile.get("pair")
+        paired = pair is not None and name == pair["attacker"]
+        if paired:
+            _, counterpose = sources[pair["defender"]]
+            counter_source = source.copy()
+            scene.collection.objects.link(counter_source)
+            counter_source.animation_data_clear()
+            counter_source.animation_data_create().action = counterpose
+            partner.location = (-pair["defender_right_cm"]/100, -pair["defender_forward_cm"]/100, 0)
+            partner.rotation_mode = "XYZ"
+            partner.rotation_euler.z = math.radians(pair["defender_relative_yaw_degrees"])
+            bindings[partner] = counter_source
+        target_names = set(native_names.values())
+        models = {rig: (donor, [bone for parent in rig.pose.bones if parent.parent is None
+                               for bone in (parent, *parent.children_recursive)
+                               if (bone.name in target_names and rig in actor_rigs)
+                               or donor.pose.bones.get(bone.name)]) for rig, donor in bindings.items()}
+        for rig in bindings:
+            rig.animation_data_clear()
+        for mesh in partner_meshes:
+            mesh.hide_render = not paired
         samples = [[start, 0, 0, 0, 0]]
         if fitter:
             for tick in range(start + 8, end - 4, 8):
@@ -212,6 +255,7 @@ def review(args):
             continue
         render_ticks = sorted({start, end, *(round(start + (end-start)*weight) for weight in (.24, .49, .75)),
                           largest_step[1], most_stretched[1]})
+        render_ticks = sorted({*render_ticks, *profile.get("sample_ticks", {}).get(name, ())})
         for tick in render_ticks:
             scene.frame_set(tick)
             pose_model(tick)
@@ -219,15 +263,31 @@ def review(args):
             # outside the scope of the skinning review.
             for mesh in jacket:
                 mesh.hide_render = coat not in active or (name == "Coat_Off" and tick >= 96)
-            pelvis = cody.matrix_world @ cody.pose.bones["pelvis"].head
-            chest = cody.matrix_world @ cody.pose.bones["spine_03"].head
-            target = Vector((pelvis.x, pelvis.y, max(0.70, chest.z - .48)))
-            side = -1 if name in LEFT_VIEW else 1
+            pelvis = actor.matrix_world @ actor.pose.bones[native_names.get("pelvis", "pelvis")].head
+            chest = actor.matrix_world @ actor.pose.bones[native_names.get("spine_03", "spine_03")].head
+            target = Vector((pelvis.x, pelvis.y, max(0.70, chest.z - .48) + profile.get("camera_raise", 0)))
+            if paired:
+                other = partner.matrix_world @ partner.pose.bones["pelvis"].head
+                target.x = (target.x + other.x) / 2
+                target.y = (target.y + other.y) / 2
+            side = -1 if name in profile["left_views"] else 1
+            camera.data.ortho_scale = default_scale
             for view, offset in (("threequarter", (side*2.0,-4.0,.32)), ("profile", (side*4.0,-.16,.19))):
                 camera.location = target + Vector(offset)
                 camera.rotation_euler = (-Vector(offset)).to_track_quat("-Z", "Y").to_euler()
                 scene.render.filepath = str(args.output / f"{name}-{tick:03}-{view}.jpg")
                 bpy.ops.render.render(write_still=True)
+        hand_tick = profile.get("hand_views", {}).get(name)
+        if hand_tick is not None:
+            scene.frame_set(hand_tick)
+            pose_model(hand_tick)
+            wrist = actor.matrix_world @ actor.pose.bones[native_names["hand_r"]].head
+            offset = Vector((.8, -2, .15))
+            camera.data.ortho_scale = .52
+            camera.location = wrist + Vector((0, 0, .10)) + offset
+            camera.rotation_euler = (-offset).to_track_quat("-Z", "Y").to_euler()
+            scene.render.filepath = str(args.output / f"{name}-{hand_tick:03}-hand.jpg")
+            bpy.ops.render.render(write_still=True)
     (args.output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     if args.fit_rolls:
         args.fit_rolls.write_text(json.dumps(rolls, separators=(",", ":")) + "\n")
@@ -236,7 +296,7 @@ def review(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--legacy", type=Path, required=True)
-    parser.add_argument("--cody", type=Path, required=True)
+    parser.add_argument("--cody", dest="actor", type=Path, required=True)
     parser.add_argument("--coat", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--revision", type=Path, action="append", default=[])
