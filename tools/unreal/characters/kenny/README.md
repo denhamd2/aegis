@@ -6,7 +6,7 @@ The face pass reshapes the lids around the irises (dark brown at 07:48; blue-gre
 
 Use the [original character sheet](https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/gauntlet/refs/characters/kenny_omega_sheet.png) and the [confirmed front, quarter and profile views](https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/gauntlet/refs/characters/kenny_3view.jpg) for the turnaround. The latest owner portrait in chat guided the more open eyelids, fuller cheek planes, rounded tip and lip shape. The [uploaded face diffuse](https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/tools/assets/sources/kenny_face_owner.png), packed torso maps and the [top](https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/gauntlet/refs/characters/kenny_hair_top.png) and [back groom views](https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/gauntlet/refs/characters/kenny_hair_back.png) support the material and hair decisions.
 
-## Skin, beard and eyes pass (1 Dec, afternoon)
+## Skin, beard, eyes, proportions and hair pass (1 Dec, afternoon)
 
 The owner judged the 07:48 build too pale against his new studio portrait ([kenny_portrait_2026_12_01.jpg](../../../../gauntlet/refs/characters/kenny_portrait_2026_12_01.jpg)). The [skin comparison](likeness_review_skin.jpg) shows the 07:48 build and this pass next to that portrait, under the same cameras and lighting.
 
@@ -30,7 +30,23 @@ The owner judged the 07:48 build too pale against his new studio portrait ([kenn
   - **Texture** (`portrait_eyes`). The brows and the skin either side of them are re-sampled 4 mm lower, with the lid crease compressed and the forehead stretched. They are warmed to the portrait's sandy colour (`BROW_GRADE`). A soft crease shadow now sits about 4 mm over the lashes (`CREASE_GRADE`); his hooded look came from it. A brown crescent runs from the lower lid's bulge into the trough (`UNDER_EYE_GRADE`), where ours was a red rim. Measured under the left eye, it is G/R 0.64 at 0.76 of the cheek, against the portrait's 0.64 at 0.72. The right eye stays redder (0.56): there the review rig's key light leaves the trough in shadow, and the tonemap keeps shadows saturated.
   - **Irises: blue-grey,** at the owner's call ("Yep" to matching the portrait). The portrait's backdrop is a neutral grey shot at B/R 0.91. Corrected by it, his inner iris is near neutral with a cool cast and darkens to a grey limbal ring. `blue_grey_irises` recolours the iris band of the shared eye map: each texel takes `IRIS_CHROMA` at `IRIS_LEVEL` times its old luminance, so the fibres, crypts and pupil stay, and `LIMBAL_DARKEN` darkens the rim. The iris median goes from sRGB (73, 45, 28) to (58, 60, 63). The sclera, veins and pupil are untouched. The build stops if the map's centre is no longer the brown iris it expects.
   - **Not matched, and why.** The portrait's wet catchlights, dark lash line and sweat sheen come from material and lighting, which are Unreal's native skin and eye materials. And a 3D head cannot match one photo exactly: it holds one expression, he narrows his eyes slightly for the camera, and one view cannot fix depth.
-- **Unchanged.** The bind, UVs, weights, eye geometry, gear and triangles (111,731). Below the face, the geometry is unchanged. The groom's hair roots follow the head surface, so a few hundred `CurlSlick` vertices near the temple move by up to 0.4 mm; the groom still rebuilds byte-identically.
+- **Proportions.** Measured against the three-view front (eye level) and the portrait at its pose: our cheekbones and temples were 3-5% too wide, and the mouth 6-13% too wide. Now:
+  - A `SCULPT` row narrows the sides of the face. On the mesh, the half-width at the eyes goes from 74.7 to 72.0 mm (-3.6%), and at the temples from 72.1 to 70.1 mm.
+  - `MOUTH_NARROW` brings each mouth corner in 1.7 mm, with the mouth interior, so the closed lips still cover it. The eyes are asserted unchanged.
+  - Chin and jaw length are not changed: the two references disagree on their direction, because those measures are sensitive to head pitch.
+  - Head size: nothing in these head-and-shoulders photos sets a scale. His height stays at his billed 1.829 m (`Roster.stature_m`).
+  - MediaPipe's face model regresses toward an average face and barely registers millimetre changes, so widths are checked on the mesh.
+- **Hair: the portrait is the reference** (the owner), with the three-view and back photos for the back. `portrait_groom` re-routes the existing 101 guides without changing their step or side counts, so the triangles are unchanged:
+  - Ten front guides become a fringe of curls over the forehead.
+  - The rest of the front sweeps over to his left, held 9-12 mm off the scalp (`groom.on_scalp`). The first route arced above the skull and stood up as a horn; the owner circled it.
+  - The forelock becomes his heavy right lock to the brow's tail.
+  - His right temple falls over the ear to the jaw; his left ear stays clear.
+  - The crown and temples lift 10 mm off the skull for volume, and the side falls widen up to 14%.
+  - `curled_sampler` wraps the groom's sampler so every lock winds into a loose curl (`CURL`, by region). `LOCK_RADIUS` thickens the locks so they close into a mass.
+  - Colour is the portrait's: dark roots (`HAIR_ROOT`) into platinum-gold, golden or dark-blond lengths (`HAIR_TIPS`, by guide tone), a darker underlayer, and the cap a shadowed dark blond (`CAP_SRGB`).
+  - The re-routed locks take the build's positional head/neck/spine weights, the rule R8's were made by. Copying R8's weights by index would no longer fit their positions.
+  - **Still short of the portrait:** the locks are thick swept tubes, so the wet, fine, separated curls read as rope up close. A gap at the crown shows the cap when seen from above, and the dark cap still shows behind the ear in profile. An exact match needs a strand or hair-card groom (Blender curves exported to an Unreal Groom asset), which is a new asset rather than a refinement of this one.
+- **Unchanged.** The bind, UVs, body weights, eye geometry, gear and triangles (111,731).
 - **Determinism.** Two rebuilds differ in one TANGENT value of the head primitive, by 1e-4: Blender's threaded tangent pass. The 07:48 file differs from a rebuild in the same accessor, so this predates the pass. Everything else, every texture included, is byte-identical.
 
 ## Mac pickup

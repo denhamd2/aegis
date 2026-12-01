@@ -37,6 +37,11 @@ SCULPT = [
     ((0.086, 1.455, 0.017), (0.085, 0.053, 0.075), (0, -0.0010, -0.0030), True),
     ((0.125, 1.476, -0.130), (0.110, 0.067, 0.098), (0, -0.0050, 0.0020), True),
     ((0.056, 1.151, 0.065), (0.075, 0.087, 0.092), (0, 0, 0.0025), True),
+    # Face width against the 3-view front (eye level) and the 1 Dec portrait
+    # at its pose: cheekbones 2.30/2.21 IPD against his 2.18/2.14, temples
+    # 2.31/2.24 against 2.19/2.16 (3-5% too wide). Narrow the sides of the
+    # face: measured on the mesh, the half-width at the eyes goes 74.7 -> 72 mm.
+    ((0.074, 1.715, -0.050), (0.030, 0.070, 0.070), (-0.0033, 0, 0), True),
     # 1 Dec portrait, pose-matched (face_metrics.py): his alar width is 0.58
     # IPD against our 0.61. Draw each nostril wing in by 0.8 mm.
     ((0.017, 1.676, 0.002), (0.008, 0.011, 0.011), (-0.0016, 0, 0), True),
@@ -87,6 +92,9 @@ LIDS = [
     ((0.031, 1.721, -0.018), (0.0175, 0.008, 0.020), (0, 0.0028, 0.0005), True),
     ((0.031, 1.706, -0.020), (0.016, 0.007, 0.021), (0, -0.0017, 0.0004), True),
 ]
+# His mouth is 0.71 IPD wide on the 3-view front and 0.74 in the portrait;
+# ours was 0.80/0.79. Bring each corner in 2.2 mm, the interior with it.
+MOUTH_NARROW = [((0.027, 1.641, -0.012), (0.014, 0.012, 0.022), (-0.0022, 0, 0), True)]
 # The 1 Dec portrait against a render at its pose (2 deg yaw, 15 deg from
 # above; face_metrics.py): his lower lid sits at 0.95-0.97 iris radii under
 # the iris centre against our 0.75-0.83, and his outer corners droop
@@ -168,6 +176,10 @@ def fit_body(kenny):
     fitted, normal_fit = kenny.field_numpy(fitted, normal_fit, loops, LIDS_PORTRAIT, mask=eye_skin)
     fitted = glide_on_eyes(before[sorted(protected)], held, fitted)
     assert np.max(np.abs(fitted[list(protected)] - before[list(protected)])) < 1e-8
+    # The mouth narrows with its interior, so the closed lips keep covering it.
+    eyes = sorted(i for f in mesh.polygons if mesh.materials[f.material_index].name == kenny.EYE for i in f.vertices)
+    fitted, normal_fit = kenny.field_numpy(fitted, normal_fit, loops, MOUTH_NARROW)
+    assert np.max(np.abs(fitted[eyes] - before[eyes])) < 1e-8
     assert np.array_equal(fitted[before[:, 1] < 1.06], before[before[:, 1] < 1.06])
     kenny.set_game_geometry(body, fitted, normal_fit, world, axes)
     change = np.linalg.norm(fitted - before, axis=1)
@@ -646,6 +658,133 @@ def shape_guides(kenny, groom):
         guide["tip_taper_start"] = 0.62 + 0.12 * (0.5 + 0.5 * math.sin(phase))
 
 
+# The 1 Dec portrait is the hair reference (the owner); the 3-view and back
+# photos supply what it cannot show, the shoulder-length back. In the
+# portrait wet curls fall forward over his forehead, one heavy lock reaching
+# his right brow; the rest of the front sweeps up and over to his left; his
+# right side falls over the ear to the jaw while the left ear shows; the top
+# is full. Every lock curls. Dark roots and underlayer, blond lengths.
+CURL = {  # region: (amplitude m, wavelength m)
+    "front_crest": (0.0030, 0.050), "close_forelock": (0.0040, 0.050), "crown_occiput": (0.0030, 0.070),
+    "temple_sweep": (0.0035, 0.055), "side_fall": (0.0055, 0.065), "nape_fall": (0.0055, 0.065),
+    "inner_coverage": (0.0025, 0.070),
+}
+# Thicker locks so the curls close into one mass, as in the portrait, rather
+# than separate tubes over the dark cap. The triangle count is unchanged.
+LOCK_RADIUS = {
+    "front_crest": 1.30, "close_forelock": 1.25, "crown_occiput": 1.40, "temple_sweep": 1.35,
+    "side_fall": 1.40, "nape_fall": 1.40, "inner_coverage": 1.30,
+}
+# Linear-ish sRGB hair palette from the portrait: roots, then by guide tone
+# light platinum-gold, golden, dark blond. The underlayer stays darker.
+HAIR_ROOT = (48, 35, 24)
+CAP_SRGB = (92, 70, 46)
+HAIR_TIPS = [(222, 192, 140), (182, 146, 98), (122, 94, 62)]
+
+
+def set_guide(guide, kenny, points):
+    """Replace a guide's control points; the build's step count is unchanged."""
+    spline = guide.data.splines[0]
+    guide.data.splines.remove(spline)
+    spline = guide.data.splines.new("BEZIER")
+    spline.bezier_points.add(len(points) - 1)
+    for point, p in zip(spline.bezier_points, points):
+        point.co = kenny.native(Vector(p))
+        point.handle_left_type = point.handle_right_type = "AUTO"
+
+
+def portrait_groom(kenny, groom):
+    """Re-route the guides to the portrait's hairstyle and curl every lock."""
+    collection = bpy.data.collections[groom.COLLECTION]
+    guides = sorted(collection.objects, key=lambda obj: obj.name)
+    scalp = groom.surface(bpy.data.objects["Body"], kenny)
+    fringe = 0
+    for guide in guides:
+        region = guide["region"]
+        n = int(guide.name.rsplit("_", 1)[-1])
+        phase = n * 2.39996323
+        p0 = kenny.game(guide.data.splines[0].bezier_points[0].co)
+        x = p0[0] - MID
+        if region == "front_crest" and x < 0.022:
+            # Forward fringe: up off the hairline, over and down the forehead.
+            drop = 1.770 - 0.016 * (0.5 + 0.5 * math.sin(phase)) - 0.010 * (x < -0.035)
+            lean = -0.006 + 0.004 * math.sin(phase * 1.7)
+            set_guide(guide, kenny, [
+                (p0[0], p0[1], p0[2]),
+                (p0[0] + lean, 1.815, p0[2] + 0.014),
+                (p0[0] + 2 * lean, 1.806, 0.018),
+                (p0[0] + 3 * lean, 1.786, 0.022),
+                (p0[0] + 3.5 * lean, drop, 0.014)])
+            guide["radius_m"] *= 0.92
+            fringe += 1
+        elif region == "front_crest":
+            # Over to his left and down the side, held a set height off the
+            # scalp. (A first route arced above the skull and hooked down,
+            # which stood up as a horn in front view; the owner circled it.)
+            route = [(p0[0] + 0.012, 1.828, p0[2] - 0.020), (p0[0] + 0.030, 1.832, -0.060),
+                     (p0[0] + 0.048, 1.808, -0.100), (p0[0] + 0.062, 1.770, -0.130), (p0[0] + 0.068, 1.725, -0.150)]
+            lifts = (0.009, 0.011, 0.012, 0.011, 0.010)
+            set_guide(guide, kenny, [tuple(p0)] + [tuple(groom.on_scalp(q, scalp, lift)) for q, lift in zip(route, lifts)])
+        elif region == "close_forelock":
+            # His heavy right lock: from the parting down past the temple to
+            # the brow's tail, then curling out over the cheekbone.
+            d = (n - 2) * 0.003
+            set_guide(guide, kenny, [
+                (MID - 0.030 + d, 1.826, -0.034),
+                (MID - 0.048 + d, 1.836, -0.004),
+                (MID - 0.064 + d, 1.796, 0.002),
+                (MID - 0.071 + d, 1.758, -0.008),
+                (MID - 0.078 + d, 1.728, -0.022),
+                (MID - 0.092 + d, 1.705, -0.046)])
+        elif region == "temple_sweep" and x < 0:
+            # His right side falls over the ear to the jaw.
+            j = n % 5
+            set_guide(guide, kenny, [
+                (p0[0], p0[1], p0[2]),
+                (MID - 0.088 - 0.002 * j, 1.770, -0.045 - 0.004 * j),
+                (MID - 0.104 - 0.002 * j, 1.715, -0.066 - 0.004 * j),
+                (MID - 0.110 - 0.002 * j, 1.655, -0.080 - 0.004 * j),
+                (MID - 0.106 - 0.002 * j, 1.600, -0.090 - 0.004 * j)])
+        elif region in ("crown_occiput", "temple_sweep"):
+            # Volume: lift each lock off the skull, most at its middle.
+            points = [np.array(kenny.game(b.co)) for b in guide.data.splines[0].bezier_points]
+            centre = np.array([MID, 1.70, -0.105])
+            lifted = []
+            for i, q in enumerate(points):
+                out = (q - centre) / np.linalg.norm(q - centre)
+                lifted.append(tuple(q + out * 0.010 * math.sin(math.pi * min(1, 1.4 * i / (len(points) - 1)))))
+            set_guide(guide, kenny, lifted)
+        elif region == "side_fall":
+            # Fuller, wider side masses framing the face.
+            points = [kenny.game(b.co) for b in guide.data.splines[0].bezier_points]
+            spread = (0, 0.10, 0.14, 0.12, 0.08, 0.05, 0.04)
+            wide = [(MID + (q[0] - MID) * (1 + spread[i]), q[1], q[2]) for i, q in enumerate(points)]
+            set_guide(guide, kenny, wide)
+    for guide in guides:
+        guide["radius_m"] *= LOCK_RADIUS[guide["region"]]
+    return {"fringe_guides": fringe}
+
+
+def curled_sampler(kenny, sample):
+    """Wrap the groom's sampler to wind each lock into a loose ringlet."""
+    def sample_curl(obj, steps, k):
+        path = sample(obj, steps, k)
+        amplitude, wavelength = CURL[obj["region"]]
+        phase = int(obj.name.rsplit("_", 1)[-1]) * 2.39996323
+        arc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
+        t = arc / max(arc[-1], 1e-9)
+        tangent = np.gradient(path, axis=0)
+        tangent /= np.maximum(np.linalg.norm(tangent, axis=1, keepdims=True), 1e-9)
+        side = np.cross(tangent, [0.0, 1.0, 0.0])
+        side[np.linalg.norm(side, axis=1) < 1e-3] = [1.0, 0.0, 0.0]
+        side /= np.linalg.norm(side, axis=1, keepdims=True)
+        other = np.cross(tangent, side)
+        angle = math.tau * arc / wavelength + phase
+        grow = amplitude * np.asarray(kenny.smooth((t - 0.10) / 0.25))[:, None]
+        return path + grow * (np.cos(angle)[:, None] * side + 0.7 * np.sin(angle)[:, None] * other)
+    return sample_curl
+
+
 def hair_atlas(output):
     # Eight variants avoid putting the same highlights across adjacent locks.
     # Coverage is opaque at this scale. The vertex alpha remains free for sway.
@@ -700,14 +839,17 @@ def coat_bundle_surfaces(kenny, groom, atlas):
                     root_width = 0.28 + 0.72 * float(kenny.smooth(t / 0.14))
                     profile = 1 + 0.087 * math.cos(4 * math.pi * j / sides + index + 2.5 * t)
                     mesh.vertices[i].co = centre + root_shift + (mesh.vertices[i].co - centre) * (root_width * profile)
-                    dark_root = 0.56 + 0.44 * float(kenny.smooth((t - 0.05) / 0.60))
-                    tone = 0.93 + 0.22 * math.sin(index * 2.39996)
+                    # The portrait's palette: dark roots into blond lengths;
+                    # each lock its own shade; the underlayer darker.
+                    # Top locks show their lengths almost from the root.
+                    early = region in ("front_crest", "crown_occiput", "temple_sweep", "close_forelock")
+                    blond = float(kenny.smooth((t - 0.03) / 0.16) if early else kenny.smooth((t - 0.06) / 0.30))
+                    tip = np.array(HAIR_TIPS[int(guide["tone"])], dtype=float)
+                    tip *= 0.92 + 0.12 * math.sin(index * 2.39996)
                     if region == "inner_coverage":
-                        tone *= 0.73
-                    rgba = colour[i].color
-                    colour[i].color = (rgba[0] * tone * dark_root,
-                                       rgba[1] * tone * dark_root,
-                                       rgba[2] * tone * dark_root * 0.93, rgba[3])
+                        tip *= 0.55
+                    shade = linear((np.array(HAIR_ROOT) + (tip - HAIR_ROOT) * blond) / 255)
+                    colour[i].color = (*shade, colour[i].color[3])
                     new_uvs[i] = ((lane + 0.06 + 0.88 * j / (sides - 1)) / 8, 1 - t)
             offset += steps * sides
         assert offset == len(mesh.vertices)
@@ -744,8 +886,9 @@ def coat_bundle_surfaces(kenny, groom, atlas):
         cap_uvs.append(((around + 0.034 * math.sin(15 * y + 3 * around)) % 1,
                         float(np.clip((y - 1.51) / 0.33, 0, 1))))
         stripe = 0.87 + 0.12 * math.sin(270 * x + 24 * z + 6 * math.sin(y * 12))
-        red, green, blue, alpha = item.color
-        item.color = (red * 1.32 * stripe, green * 1.07 * stripe, blue * 0.76 * stripe, alpha)
+        # Shadowed dark blond, so gaps between curls read as hair in shade.
+        alpha = item.color[3]
+        item.color = (*(linear(np.array(CAP_SRGB) / 255) * stripe), alpha)
     cap_uv = cap.data.uv_layers.active.data
     for loop in cap.data.loops:
         cap_uv[loop.index].uv = cap_uvs[loop.vertex_index]
@@ -763,17 +906,6 @@ def coat_bundle_surfaces(kenny, groom, atlas):
     cap.data.update()
 
 
-def restore_weights(name, original):
-    obj = bpy.data.objects[name]
-    assert len(obj.data.vertices) == len(original)
-    obj.vertex_groups.clear()
-    groups = {name: obj.vertex_groups.new(name=name) for name in sorted({b for v in original for b, _ in v})}
-    for i, record in enumerate(original):
-        for bone, amount in record:
-            groups[bone].add([i], amount, "REPLACE")
-    assert [sorted(v) for v in weights(obj)] == [sorted(v) for v in original]
-
-
 def refine(source, portrait, output, kenny, groom):
     output.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=str(source))
@@ -786,11 +918,16 @@ def refine(source, portrait, output, kenny, groom):
     report["skin"] = fit_skin(kenny, portrait, output)
     report["irises"] = blue_grey_irises(kenny, output)
     shape_guides(kenny, groom)
+    report["groom"] = portrait_groom(kenny, groom)
     kenny.AUDIT_OVERRIDE = str(output)
+    groom.sample_curve = curled_sampler(kenny, groom.sample_curve)
     groom.build(kenny)
     coat_bundle_surfaces(kenny, groom, hair_atlas(output))
+    # The re-routed locks take the build's positional head/neck/spine weights,
+    # the same rule R8's were made by; R8's per-index weights would pin a lock
+    # that now ends at the jaw to the weights of one that reached the neck.
     for name in ("CurlSlick", "CurlRinglets", "CurlUndercoat"):
-        restore_weights(name, hair_weights[name])
+        assert {b for v in weights(bpy.data.objects[name]) for b, _ in v} <= {"Head", "neck_01", "spine_03"}
     assert weights(bpy.data.objects["Body"]) == body_weights
     assert weights(bpy.data.objects["CurlCap"]) == hair_weights["CurlCap"]
     assert kenny.audit() == previous_triangles

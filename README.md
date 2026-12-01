@@ -12675,6 +12675,23 @@ with a new studio portrait (`gauntlet/refs/characters/kenny_portrait_2026_12_01.
   the eye map's iris band over its own luminance, so the fibres and pupil
   stay. The iris median goes from sRGB (73, 45, 28) to (58, 60, 63). This is
   the Unreal asset only; Godot's Kenny keeps its own eye maps.
+- **Proportions and hair** (the owner: "Ensure his head shape, size and
+  proportions match the reference exactly. Also match the hairstyle exactly",
+  with the portrait as the main hair reference).
+  - The face was 3-5% too wide at the cheekbones and temples and the mouth
+    6-13% too wide. They are narrowed: the half-width at the eyes goes from
+    74.7 to 72.0 mm, and each mouth corner comes in 1.7 mm with the mouth
+    interior.
+  - Head size has no scale in these photos, so he stays at his billed
+    1.829 m.
+  - The 101 groom guides are re-routed to the portrait: a curly fringe over
+    the forehead, the heavy right lock, the front swept left along the scalp
+    (an earlier route stood up as a horn, which the owner circled), the right
+    side over the ear, and fuller sides. Every lock curls, with blond lengths
+    over dark roots. The triangles are unchanged.
+  - Not yet exact: the tube groom reads as rope up close, and the cap still
+    shows at the crown and behind the ear. Fine, wet curls need a strand or
+    card groom.
 - **Correction.** The irises are brown, as Codex's notes say. An earlier note
   in this pass called them grey from a thumbnail; they render brown up close.
 - **Open:**

@@ -1,7 +1,7 @@
 {
   "sculpt": {
-    "vertices_moved": 10656,
-    "head_max_mm": 5.072957403205613,
+    "vertices_moved": 14612,
+    "head_max_mm": 5.062007288678283,
     "body_max_mm": 6.060227375203683
   },
   "body_grade": {
@@ -60,7 +60,7 @@
   },
   "skin": {
     "border_samples": 31,
-    "portrait_texels_above_half_coverage": 1072270,
+    "portrait_texels_above_half_coverage": 1077709,
     "median_srgb_gap_before": 0.1701255738735199,
     "median_srgb_gap_after": 5.306487310008379e-06,
     "linear_gain": [
@@ -85,19 +85,19 @@
         0.8203999996185303
       ],
       "hairline_centre_m": 1.7988,
-      "root_texels": 106382
+      "root_texels": 105501
     },
     "eyes": {
-      "brow_texels_moved": 241349,
-      "brow_texels": 38664,
-      "under_eye_texels": 20968,
+      "brow_texels_moved": 241377,
+      "brow_texels": 41189,
+      "under_eye_texels": 20971,
       "crease_texels": 5297
     },
     "beard": {
-      "beard_texels": 573597,
+      "beard_texels": 572459,
       "median_srgb_before": [
-        0.5764999985694885,
-        0.2939999997615814,
+        0.5763999819755554,
+        0.2939000129699707,
         0.2071000039577484
       ],
       "median_srgb_after": [
@@ -119,6 +119,9 @@
       0.2465
     ]
   },
+  "groom": {
+    "fringe_guides": 10
+  },
   "triangles": {
     "Body": 74213,
     "CurlCap": 1402,
@@ -127,7 +130,7 @@
     "CurlUndercoat": 2112
   },
   "assets": {
-    "kenny_body_unreal.glb": "d35f6819a0c7f94af6459863a41b474bd13adaee3c36f73553cfee33d5d69f2b",
-    "kenny_groom_unreal.glb": "16a6f873405adf70e41b9361bb5ebd01575e1a3a647e159b82db60625bba43c9"
+    "kenny_body_unreal.glb": "da1c9c469648013731d6176defea43a8be4e21dd14f84be14fe1a2f543f89f78",
+    "kenny_groom_unreal.glb": "c7a02d0f4a2a00e8dfbd59ef997f8039eea3a5823ea8b581d136d1bd1b6ed356"
   }
 }
