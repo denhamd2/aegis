@@ -1,0 +1,530 @@
+"""Kenny's Unreal likeness pass, applied to the packed R8 Blender source.
+
+Run in Blender. Builds a new editable scene and two skinned GLBs in an output
+directory, using Kenny's own packed geometry, guide curves and material maps.
+"""
+
+import argparse
+import hashlib
+import io
+import json
+import math
+from pathlib import Path
+import sys
+
+import bpy
+from mathutils import Vector
+from mathutils.kdtree import KDTree
+import numpy as np
+from PIL import Image
+
+
+MID = 0.004
+# Coordinates use metres in game space, with Y up and +Z forward. The small
+# face fields leave the established lid margins, nose tip and lip seam alone.
+SCULPT = [
+    ((0.013, 1.738, 0.001), (0.026, 0.021, 0.033), (0, 0.0015, -0.0033), True),
+    ((0.000, 1.696, 0.003), (0.017, 0.024, 0.022), (0, 0, 0.0034), False),
+    ((0.000, 1.674, 0.016), (0.021, 0.017, 0.026), (0, -0.0017, 0.0021), False),
+    ((0.015, 1.666, 0.002), (0.013, 0.016, 0.025), (0.0031, 0, 0.0016), True),
+    ((0.046, 1.686, -0.039), (0.027, 0.026, 0.031), (0.0008, 0.0013, 0.0040), True),
+    ((0.054, 1.665, -0.035), (0.032, 0.041, 0.050), (0.0020, 0.0015, 0.0036), True),
+    ((0.049, 1.625, -0.045), (0.037, 0.033, 0.045), (0.0025, 0, 0.0034), True),
+    ((0.021, 1.604, -0.013), (0.038, 0.027, 0.039), (0.0018, -0.0025, 0.0033), True),
+    ((0.218, 1.421, -0.057), (0.100, 0.105, 0.108), (0.0065, 0.0015, 0.0025), True),
+    ((0.144, 1.359, 0.045), (0.130, 0.092, 0.103), (0.0030, 0.0030, 0.0040), True),
+    ((0.101, 1.281, 0.090), (0.106, 0.093, 0.096), (0, 0.0020, -0.0085), True),
+    ((0.086, 1.455, 0.017), (0.085, 0.053, 0.075), (0, -0.0010, -0.0030), True),
+    ((0.125, 1.476, -0.130), (0.110, 0.067, 0.098), (0, -0.0050, 0.0020), True),
+    ((0.056, 1.151, 0.065), (0.075, 0.087, 0.092), (0, 0, 0.0025), True),
+]
+
+LIDS = [
+    ((0.031, 1.721, -0.018), (0.0175, 0.008, 0.020), (0, 0.0028, 0.0005), True),
+    ((0.031, 1.706, -0.020), (0.016, 0.007, 0.021), (0, -0.0017, 0.0004), True),
+]
+
+
+def points(obj, kenny):
+    return np.array([kenny.game(obj.matrix_world @ v.co)[:] for v in obj.data.vertices])
+
+
+def weights(obj):
+    names = [g.name for g in obj.vertex_groups]
+    return [tuple((names[g.group], g.weight) for g in v.groups) for v in obj.data.vertices]
+
+
+def fit_body(kenny):
+    body = bpy.data.objects["Body"]
+    mesh = body.data
+    before = points(body, kenny)
+    world = np.array(body.matrix_world)
+    axes = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]])
+    normals = np.array([n.vector[:] for n in mesh.corner_normals]) @ np.linalg.inv(world[:3, :3]) @ axes.T
+    normals /= np.linalg.norm(normals, axis=1, keepdims=True)
+    loops = np.array([li.vertex_index for li in mesh.loops])
+    protected = {i for f in mesh.polygons if mesh.materials[f.material_index].name in (kenny.EYE, kenny.MOUTH)
+                 for i in f.vertices}
+    fitted, normal_fit = kenny.field_numpy(before.copy(), normals, loops, SCULPT)
+    # Freeze the eyes and mouth interior and fade through their neighbouring
+    # skin. Position-based distance gives coincident UV islands the same fit.
+    tree = KDTree(len(protected))
+    for i, index in enumerate(sorted(protected)):
+        tree.insert(before[index], i)
+    tree.balance()
+    clearance = np.ones(len(before))
+    moved = np.flatnonzero(np.any(fitted != before, axis=1))
+    distances = np.array([tree.find(before[i])[2] for i in moved])
+    clearance[moved] = kenny.smooth((distances - 0.0002) / 0.009)
+    fitted = before + (fitted - before) * clearance[:, None]
+    normal_fit = normals + (normal_fit - normals) * clearance[loops, None]
+    normal_fit /= np.linalg.norm(normal_fit, axis=1, keepdims=True)
+    eye_skin = np.ones(len(before))
+    eye_skin[list(protected)] = 0
+    fitted, normal_fit = kenny.field_numpy(fitted, normal_fit, loops, LIDS, mask=eye_skin)
+    assert np.max(np.abs(fitted[list(protected)] - before[list(protected)])) < 1e-8
+    assert np.array_equal(fitted[before[:, 1] < 1.06], before[before[:, 1] < 1.06])
+    kenny.set_game_geometry(body, fitted, normal_fit, world, axes)
+    change = np.linalg.norm(fitted - before, axis=1)
+    return {
+        "vertices_moved": int(np.count_nonzero(change > 1e-6)),
+        "head_max_mm": float(1000 * change[before[:, 1] > 1.575].max()),
+        "body_max_mm": float(1000 * change[before[:, 1] <= 1.575].max()),
+    }
+
+
+def unpack(image):
+    return np.asarray(Image.open(io.BytesIO(bytes(image.packed_file.data))).convert("RGB"), dtype=np.float32) / 255
+
+
+def pack(name, pixels, output):
+    path = output / f"{name}.png"
+    pixels = np.uint8(np.rint(np.clip(pixels, 0, 1) * 255))
+    Image.fromarray(pixels).save(path)
+    image = bpy.data.images.load(str(path), check_existing=False)
+    image.name = name
+    image.pack()
+    image.filepath = f"//{path.name}"
+    return image
+
+
+def linear(rgb):
+    return np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+
+
+def srgb(rgb):
+    return np.where(rgb <= 0.0031308, rgb * 12.92, 1.055 * np.maximum(rgb, 0) ** (1 / 2.4) - 0.055)
+
+
+def pixel(uv, array):
+    h, w = array.shape[:2]
+    return (min(h - 1, max(0, round((1 - uv[1]) * h - 0.5))),
+            min(w - 1, max(0, round(uv[0] * w - 0.5))))
+
+
+def skin_border(kenny):
+    body = bpy.data.objects["Body"]
+    mesh = body.data
+    position = points(body, kenny)
+    uvs = mesh.uv_layers.active.data
+    head, neighbour = {}, {}
+    for face in mesh.polygons:
+        material = mesh.materials[face.material_index].name
+        if material not in kenny.SKIN:
+            continue
+        for li in face.loop_indices:
+            p = position[mesh.loops[li].vertex_index]
+            if p[1] >= 1.575:
+                continue
+            key = tuple(p.round(5))
+            bank = head if material == kenny.HEAD else neighbour
+            bank.setdefault(key, set()).add((material, tuple(uvs[li].uv)))
+    images = {}
+    for name in kenny.SKIN:
+        if name != kenny.HEAD:
+            material = bpy.data.materials[name]
+            image = next(node.image for node in material.node_tree.nodes if node.type == "TEX_IMAGE")
+            images[name] = unpack(image)
+    samples = []
+    for key in sorted(head.keys() & neighbour.keys()):
+        colours = [images[name][pixel(uv, images[name])] for name, uv in sorted(neighbour[key])]
+        for _, uv in sorted(head[key]):
+            samples.append((uv, np.median(colours, axis=0)))
+    if len(samples) < 20:
+        raise ValueError("Kenny's head and torso texture border was not found")
+    return samples
+
+
+def register_portrait(kenny, portrait_path, colour, torso_colour):
+    """Re-register the uploaded diffuse over the actual face triangles."""
+    import kenny_reference_surface as surface
+
+    body = bpy.data.objects["Body"]
+    mesh = body.data
+    positions = points(body, kenny)
+    uvs = mesh.uv_layers.active.data
+    portrait = np.asarray(Image.open(portrait_path).convert("RGB"), dtype=np.float32) / 255
+    ph, pw = portrait.shape[:2]
+    source = linear(portrait)
+    sampled_skin = np.median(source[int(ph * .14):int(ph * .23), int(pw * .44):int(pw * .57)], axis=(0, 1))
+    portrait_gain = np.clip(torso_colour * .92 / np.maximum(sampled_skin, .01), .78, 1.35)
+    source *= portrait_gain
+    h, w = colour.shape[:2]
+    # Artist registration in rest space against the visible anatomy. Source
+    # values are pixel heights on the 627 px inspection of the owner upload.
+    face_heights = np.array([1.574, 1.590, 1.604, 1.622, 1.634, 1.641, 1.648, 1.661,
+                             1.673, 1.692, 1.709, 1.718, 1.731, 1.748, 1.769, 1.786])
+    portrait_rows = np.array([626, 582, 535, 489, 457, 442, 426, 389,
+                              348, 296, 251, 214, 174, 133, 87, 62])
+    coverage = np.zeros((h, w), dtype=np.float32)
+    for face in mesh.polygons:
+        if mesh.materials[face.material_index].name != kenny.HEAD:
+            continue
+        p = positions[list(face.vertices)]
+        if p[:, 2].max() < -0.125 or p[:, 1].max() < 1.578:
+            continue
+        uv = np.array([uvs[i].uv[:] for i in face.loop_indices])
+        px = np.c_[uv[:, 0] * w, (1 - uv[:, 1]) * h] - 0.5
+        lo = np.maximum(0, np.floor(px.min(axis=0)).astype(int))
+        hi = np.minimum([w - 1, h - 1], np.ceil(px.max(axis=0)).astype(int))
+        if np.any(hi < lo):
+            continue
+        to_pixel = np.column_stack((px[1] - px[0], px[2] - px[0]))
+        if abs(np.linalg.det(to_pixel)) < 1e-8:
+            continue
+        ys, xs = np.mgrid[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1]
+        weights = (np.c_[xs.ravel(), ys.ravel()] - px[0]) @ np.linalg.inv(to_pixel).T
+        weights = np.c_[1 - weights.sum(axis=1), weights]
+        inside = np.all(weights >= -0.004, axis=1)
+        if not inside.any():
+            continue
+        rows, cols = ys.ravel()[inside], xs.ravel()[inside]
+        x, y, depth = (weights[inside] @ p).T
+        x -= MID
+        eye = np.sqrt(((np.abs(x) - .032) / .018) ** 2 + ((y - 1.713) / .009) ** 2)
+        # Preserve the existing eyelid pigment at the aperture and keep the
+        # portrait's flat painted eye patches off the live eye and tear duct.
+        blend = kenny.smooth((eye - 0.81) / .55)
+        stubble_side = kenny.smooth((y - 1.597) / .020) * (1 - kenny.smooth((y - 1.659) / .022))
+        stubble_side *= kenny.smooth((depth + .143) / .052) * (1 - kenny.smooth((abs(x) - .073) / .027))
+        front = kenny.smooth((depth + .071) / .038) * (1 - kenny.smooth((abs(x) - .059) / .024))
+        blend *= np.maximum(front, .75 * stubble_side)
+        blend *= kenny.smooth((y - 1.574) / .028) * (1 - kenny.smooth((y - 1.757) / .028))
+        row = np.interp(y, face_heights, portrait_rows)
+        # The baked portrait is centred on the nose and spans 222 px between
+        # eyes. It supplies eyebrows, skin frequency, lips and stubble.
+        col = np.clip(310 + (222 / .064) * x, 24, 600)
+        observed = surface.sample(source, np.c_[col * pw / 627, row * ph / 627])
+        # Register subtle brow density to the bony ridge. The photo's fine
+        # hairs remain visible underneath the pigment curve.
+        eyebrow = kenny.smooth((abs(x) - .012) / .008) * (1 - kenny.smooth((abs(x) - .051) / .012))
+        arch = 1.727 + .0042 * np.sin(math.pi * np.clip((abs(x) - .013) / .050, 0, 1))
+        eyebrow *= np.exp(-((y - arch) / .0034) ** 2) * kenny.smooth((depth + .063) / .037)
+        fibres = .77 + .23 * np.sin(col * 1.9 + row * .41) ** 2
+        observed *= 1 - .30 * (eyebrow * fibres)[:, None]
+        # A low, broad lower lip and lightly shaded Cupid's bow read in the
+        # new front portrait without painting an open mouth into the texture.
+        lip = np.exp(-(x / .021) ** 4 - ((y - 1.6405) / .0088) ** 4)
+        lip *= kenny.smooth((depth + .021) / .015)
+        observed *= 1 - lip[:, None] * np.array([.04, .11, .13])
+        delta = np.maximum(0, .92 * blend - coverage[rows, cols])
+        colour[rows, cols] = colour[rows, cols] * (1 - delta[:, None]) + observed * delta[:, None]
+        coverage[rows, cols] = np.maximum(coverage[rows, cols], .92 * blend)
+    return int(np.count_nonzero(coverage > .50))
+
+
+def fit_skin(kenny, portrait, output):
+    material = bpy.data.materials[kenny.HEAD]
+    old_image = next(n.image for n in material.node_tree.nodes if n.type == "TEX_IMAGE")
+    baked = unpack(old_image)
+    prior = unpack(bpy.data.images["Map::kenny_head.png"])
+    assert baked.shape == prior.shape
+    h, w = baked.shape[:2]
+    rows = (np.arange(h, dtype=np.float32) + 0.5) / h
+    # The pre-projection map holds the artist's original cheek and jaw stubble.
+    # Bring that texture back into the lower face and preserve more of the
+    # multi-view projection around the upper face and brow.
+    use_portrait = (0.30 + 0.54 * kenny.smooth((rows - 0.42) / 0.16)
+                    * (1 - kenny.smooth((rows - 0.74) / 0.17)))[:, None, None]
+    colour = linear(baked) * (1 - use_portrait) + linear(prior) * use_portrait
+    seam = [(pixel(uv, colour), linear(target)) for uv, target in skin_border(kenny)]
+    reference = np.array([target for _, target in seam])
+    raw = np.array([colour[pos] for pos, _ in seam])
+    # Fit broad exposure/chroma from the nearest owned body material. Leave
+    # skin texture and the separate eyes intact.
+    gain = np.clip(np.median(reference / np.maximum(raw, 0.016), axis=0), 0.75, 4.0)
+    colour *= gain
+    reprojected = register_portrait(kenny, portrait, colour, np.median(reference, axis=0))
+    # Continue local differences at real UV seam samples. Overlapping smooth
+    # kernels blend into the overall skin grade and keep adjacent anchor noise
+    # from drawing individual rings around sampled vertices.
+    width = max(6, round(w * 0.020))
+    acc = np.zeros_like(colour)
+    amount = np.zeros((h, w), dtype=np.float32)
+    for (row, col), target in seam:
+        y = slice(max(0, row - width), min(h, row + width + 1))
+        x = slice(max(0, col - width), min(w, col + width + 1))
+        dy, dx = np.ogrid[y.start:y.stop, x.start:x.stop]
+        radial = np.hypot((dy - row) / width, (dx - col) / width)
+        blend = (1 - kenny.smooth(radial)) ** 3
+        amount[y, x] += blend
+        acc[y, x] += blend[..., None] * (target - colour[row, col])
+    colour += acc / np.maximum(1, amount[..., None])
+    fitted = srgb(np.clip(colour, 0, 1))
+    kenny.material_image(material, pack("Kenny_Head_Likeness", fitted, output))
+    # The owned RGBA files carry legacy alpha payloads. Treat the albedo as
+    # RGB consistently across face and torso, so different alpha contents
+    # cannot darken different parts of the skin in the Blender preview.
+    for name in kenny.SKIN:
+        nodes = bpy.data.materials[name].node_tree.nodes
+        image = next(node.image for node in nodes if node.type == "TEX_IMAGE")
+        image.alpha_mode = "NONE"
+    return {
+        "border_samples": len(seam),
+        "portrait_texels_above_half_coverage": reprojected,
+        "median_srgb_gap_before": float(np.median(np.linalg.norm(srgb(reference) - srgb(raw), axis=1))),
+        "median_srgb_gap_after": float(np.median(np.linalg.norm(
+            srgb(reference) - np.array([fitted[pos] for pos, _ in seam]), axis=1))),
+        "linear_gain": gain.tolist(),
+    }
+
+
+def shape_guides(kenny, groom):
+    collection = bpy.data.collections[groom.COLLECTION]
+    for guide in sorted(collection.objects, key=lambda obj: obj.name):
+        region = guide["region"]
+        number = int(guide.name.rsplit("_", 1)[-1])
+        phase = number * 2.39996323
+        points = guide.data.splines[0].bezier_points
+        for i, point in enumerate(points):
+            x, y, z = kenny.game(point.co)
+            t = i / (len(points) - 1)
+            if region == "close_forelock":
+                # Bring the signature viewer-left lock back to the temple.
+                z -= (0, 0.008, 0.025, 0.025, 0.017, 0.010)[i]
+                x += (0, 0.001, 0.006, 0.008, 0.004, 0.002)[i]
+                y += 0.003 * math.sin(phase + 2.5 * t) * t
+            elif region == "front_crest":
+                if i == 0:
+                    y += 0.005 + 0.003 * math.sin(phase)
+                    z -= 0.006
+                x += 0.0030 * math.sin(phase + 4 * t) * t
+                y -= 0.005 * math.sin(math.pi * t)
+            elif region in ("side_fall", "nape_fall"):
+                wave = math.sin(phase + 8.5 * t) * t
+                x += 0.006 * wave
+                z += 0.006 * math.cos(phase + 6.5 * t) * t
+                y += (0.012 + 0.008 * math.sin(phase)) * t * t
+            elif region == "inner_coverage":
+                y += 0.024 * t * t
+                z += 0.010 * t
+            else:
+                x += 0.004 * math.sin(phase + 5.5 * t) * t
+                y += 0.003 * math.sin(phase + 2 * t) * t
+            point.co = kenny.native(Vector((x, y, z)))
+        guide["radius_m"] *= (0.79 if region == "close_forelock" else
+                             0.75 if region == "inner_coverage" else
+                             0.92 + 0.07 * math.sin(phase))
+        guide["tip_taper_start"] = 0.62 + 0.12 * (0.5 + 0.5 * math.sin(phase))
+
+
+def hair_atlas(output):
+    # Eight variants avoid putting the same highlights across adjacent locks.
+    # Coverage is opaque at this scale. The vertex alpha remains free for sway.
+    width, height = 1024, 512
+    y, x = np.mgrid[0:height, 0:width]
+    u, v = (x % 128) / 128, y / height
+    seed = (x // 128) * 1.618
+    strand = u + 0.026 * np.sin(12 * v + seed) + 0.008 * np.sin(39 * v - seed)
+    band = 0.75 + 0.15 * np.sin(2 * np.pi * (11.4 * strand + seed))
+    band += 0.08 * np.sin(2 * np.pi * (24.3 * strand - 0.18 * v))
+    band += 0.04 * np.sin(2 * np.pi * (45.2 * strand + 0.07 * v + seed))
+    band *= 0.91 + 0.09 * np.cos(2 * np.pi * (0.42 * v + 0.16 * seed))
+    map_rgb = band[..., None] * np.array([1.13, 1.03, 0.86])
+    return pack("Kenny_Groom_Strands", map_rgb, output)
+
+
+def coat_bundle_surfaces(kenny, groom, atlas):
+    guides = bpy.data.collections[groom.COLLECTION].objects
+    head_surface = groom.surface(bpy.data.objects["Body"], kenny)
+    for name in ("CurlSlick", "CurlRinglets", "CurlUndercoat"):
+        obj = bpy.data.objects[name]
+        mesh = obj.data
+        uv_layer = mesh.uv_layers.active.data
+        colour = mesh.color_attributes.active_color.data
+        target = sorted((g for g in guides if g["target_mesh"] == name), key=lambda g: g.name)
+        offset = 0
+        new_uvs = np.empty((len(mesh.vertices), 2))
+        world = obj.matrix_world
+        inverse = world.inverted()
+        for index, guide in enumerate(target):
+            steps, sides = int(guide["steps"]), int(guide["sides"])
+            region = guide["region"]
+            lane = (index * 5 + index // 7) % 8
+            for ring in range(steps):
+                ids = range(offset + ring * sides, offset + (ring + 1) * sides)
+                centre = sum((mesh.vertices[i].co for i in ids), Vector()) / sides
+                t = ring / (steps - 1)
+                root_shift = Vector()
+                if t < 0.16:
+                    p = kenny.game(world @ centre)
+                    contact, normal, _, distance = head_surface.find_nearest(p)
+                    if contact is not None and distance < 0.018:
+                        if normal.dot(contact - Vector((MID, 1.63, -0.105))) < 0:
+                            normal.negate()
+                        # The root emerges through the bed of short hair and
+                        # overlaps the cap rather than ending in a visible tube.
+                        settle = 1 - float(kenny.smooth(t / 0.16))
+                        root_shift = (inverse @ kenny.native(contact - normal * 0.001) - centre) * settle
+                for j, i in enumerate(ids):
+                    # Supplant the original abrupt root cylinder cap with a
+                    # tapered root and narrow irregular lobes along the locks.
+                    root_width = 0.28 + 0.72 * float(kenny.smooth(t / 0.14))
+                    profile = 1 + 0.087 * math.cos(4 * math.pi * j / sides + index + 2.5 * t)
+                    mesh.vertices[i].co = centre + root_shift + (mesh.vertices[i].co - centre) * (root_width * profile)
+                    dark_root = 0.56 + 0.44 * float(kenny.smooth((t - 0.05) / 0.60))
+                    tone = 0.93 + 0.22 * math.sin(index * 2.39996)
+                    if region == "inner_coverage":
+                        tone *= 0.73
+                    rgba = colour[i].color
+                    colour[i].color = (rgba[0] * tone * dark_root,
+                                       rgba[1] * tone * dark_root,
+                                       rgba[2] * tone * dark_root * 0.93, rgba[3])
+                    new_uvs[i] = ((lane + 0.06 + 0.88 * j / (sides - 1)) / 8, 1 - t)
+            offset += steps * sides
+        assert offset == len(mesh.vertices)
+        for loop in mesh.loops:
+            uv_layer[loop.index].uv = new_uvs[loop.vertex_index]
+        mesh.update()
+        material = mesh.materials[0]
+        nodes = material.node_tree.nodes
+        bsdf = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
+        tex = next(node for node in nodes if node.type == "TEX_IMAGE")
+        tex.image = atlas
+        for link in list(bsdf.inputs["Alpha"].links):
+            material.node_tree.links.remove(link)
+        bsdf.inputs["Alpha"].default_value = 1
+        bsdf.inputs["Roughness"].default_value = 0.62
+        bsdf.inputs["Specular IOR Level"].default_value = 0.22
+
+    # The cap remains a dark root backing with low contrast and short strand
+    # variation between curls. Retain its geometry, rig and per-vertex alpha.
+    cap = bpy.data.objects["CurlCap"]
+    inverse = cap.matrix_world.inverted()
+    cap_uvs = []
+    for vertex, item in zip(cap.data.vertices, cap.data.color_attributes.active_color.data):
+        x, y, z = kenny.game(cap.matrix_world @ vertex.co)
+        # Shorten the cap's stiff strips at the nape, where the curved strands
+        # now supply the outline. The hairline and cap binding stay in place.
+        nape = float(kenny.smooth((1.654 - y) / 0.061) * kenny.smooth((-z - 0.060) / 0.040))
+        y += 0.72 * max(0, 1.654 - y) * nape
+        z -= 0.004 * nape
+        vertex.co = inverse @ kenny.native(Vector((x, y, z)))
+        # Map narrow strands up and back. The rear wrap seam sits under the
+        # overlapping crown and nape locks.
+        around = (math.atan2(x - MID, z + 0.105) / math.tau + 0.5)
+        cap_uvs.append(((around + 0.034 * math.sin(15 * y + 3 * around)) % 1,
+                        float(np.clip((y - 1.51) / 0.33, 0, 1))))
+        stripe = 0.87 + 0.12 * math.sin(270 * x + 24 * z + 6 * math.sin(y * 12))
+        red, green, blue, alpha = item.color
+        item.color = (red * 1.32 * stripe, green * 1.07 * stripe, blue * 0.76 * stripe, alpha)
+    cap_uv = cap.data.uv_layers.active.data
+    for loop in cap.data.loops:
+        cap_uv[loop.index].uv = cap_uvs[loop.vertex_index]
+    tree = cap.data.materials[0].node_tree
+    vertex_color = next(n for n in tree.nodes if n.type == "VERTEX_COLOR")
+    shader = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+    tex = tree.nodes.new("ShaderNodeTexImage")
+    tex.image = atlas
+    mult = tree.nodes.new("ShaderNodeMixRGB")
+    mult.blend_type = "MULTIPLY"
+    mult.inputs[0].default_value = 1
+    tree.links.new(tex.outputs["Color"], mult.inputs[1])
+    tree.links.new(vertex_color.outputs["Color"], mult.inputs[2])
+    tree.links.new(mult.outputs[0], shader.inputs["Base Color"])
+    cap.data.update()
+
+
+def restore_weights(name, original):
+    obj = bpy.data.objects[name]
+    assert len(obj.data.vertices) == len(original)
+    obj.vertex_groups.clear()
+    groups = {name: obj.vertex_groups.new(name=name) for name in sorted({b for v in original for b, _ in v})}
+    for i, record in enumerate(original):
+        for bone, amount in record:
+            groups[bone].add([i], amount, "REPLACE")
+    assert [sorted(v) for v in weights(obj)] == [sorted(v) for v in original]
+
+
+def refine(source, portrait, output, kenny, groom):
+    output.mkdir(parents=True, exist_ok=True)
+    bpy.ops.wm.open_mainfile(filepath=str(source))
+    if bpy.context.scene.get("kenny_round") != 8 or bpy.context.scene.get("kenny_unreal_likeness"):
+        raise ValueError("Start this pass from the packed R8 Kenny.blend")
+    previous_triangles = kenny.audit()
+    body_weights = weights(bpy.data.objects["Body"])
+    hair_weights = {name: weights(bpy.data.objects[name]) for name in kenny.HAIR}
+    report = {"sculpt": fit_body(kenny), "skin": fit_skin(kenny, portrait, output)}
+    shape_guides(kenny, groom)
+    kenny.AUDIT_OVERRIDE = str(output)
+    groom.build(kenny)
+    coat_bundle_surfaces(kenny, groom, hair_atlas(output))
+    for name in ("CurlSlick", "CurlRinglets", "CurlUndercoat"):
+        restore_weights(name, hair_weights[name])
+    assert weights(bpy.data.objects["Body"]) == body_weights
+    assert weights(bpy.data.objects["CurlCap"]) == hair_weights["CurlCap"]
+    assert kenny.audit() == previous_triangles
+    report["triangles"] = previous_triangles
+    bpy.context.scene["kenny_unreal_likeness"] = "reference fit 2026-12-01"
+    return report
+
+
+def export(output, kenny):
+    arm = next(obj for obj in bpy.context.scene.objects if obj.type == "ARMATURE")
+    # Interchange receives the same texture × COLOR_0 as the Blender preview.
+    # Connect the texture directly in the disposable export scene so the
+    # exporter retains it alongside the active vertex colour attribute.
+    for name in kenny.HAIR:
+        tree = bpy.data.objects[name].data.materials[0].node_tree
+        tex = next(n for n in tree.nodes if n.type == "TEX_IMAGE")
+        shader = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+        tree.links.new(tex.outputs["Color"], shader.inputs["Base Color"])
+    for names, filename in [(["Body"], "kenny_body_unreal.glb"), (kenny.HAIR, "kenny_groom_unreal.glb")]:
+        bpy.ops.object.select_all(action="DESELECT")
+        arm.select_set(True)
+        for name in names:
+            bpy.data.objects[name].select_set(True)
+        bpy.ops.export_scene.gltf(
+            filepath=str(output / filename), export_format="GLB", use_selection=True,
+            export_skins=True, export_animations=False, export_morph=False,
+            export_materials="EXPORT", export_vertex_color="ACTIVE",
+            export_normals=True, export_tangents=True, export_yup=True,
+        )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--portrait", type=Path)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    source, output = args.source.resolve(), args.out.resolve()
+    portrait = args.portrait or source.parents[3] / "tools/assets/sources/kenny_face_owner.png"
+    if source.parent == output:
+        raise ValueError("Use a separate output directory for the Unreal assets")
+    sys.path.insert(0, str(source.parent))
+    import kenny_character as kenny
+    import kenny_hero_groom as groom
+
+    result = refine(source, portrait, output, kenny, groom)
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=str(output / "Kenny_Unreal.blend"), compress=True)
+    export(output, kenny)
+    result["assets"] = {name: hashlib.sha256((output / name).read_bytes()).hexdigest()
+                        for name in ("kenny_body_unreal.glb", "kenny_groom_unreal.glb")}
+    (output / "likeness_audit.json").write_text(json.dumps(result, indent=2) + "\n")
+    print("KENNY_UNREAL_LIKENESS", json.dumps(result))
+
+
+if __name__ == "__main__":
+    main()
