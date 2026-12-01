@@ -665,20 +665,21 @@ def shape_guides(kenny, groom):
 # right side falls over the ear to the jaw while the left ear shows; the top
 # is full. Every lock curls. Dark roots and underlayer, blond lengths.
 CURL = {  # region: (amplitude m, wavelength m)
-    "front_crest": (0.0030, 0.050), "close_forelock": (0.0040, 0.050), "crown_occiput": (0.0030, 0.070),
-    "temple_sweep": (0.0035, 0.055), "side_fall": (0.0055, 0.065), "nape_fall": (0.0055, 0.065),
+    "front_crest": (0.0030, 0.050), "close_forelock": (0.0040, 0.050), "crown_occiput": (0.0020, 0.070),
+    "temple_sweep": (0.0030, 0.055), "side_fall": (0.0045, 0.065), "nape_fall": (0.0055, 0.065),
     "inner_coverage": (0.0025, 0.070),
 }
 # Thicker locks so the curls close into one mass, as in the portrait, rather
 # than separate tubes over the dark cap. The triangle count is unchanged.
 LOCK_RADIUS = {
-    "front_crest": 1.30, "close_forelock": 1.25, "crown_occiput": 1.40, "temple_sweep": 1.35,
-    "side_fall": 1.40, "nape_fall": 1.40, "inner_coverage": 1.30,
+    "front_crest": 1.25, "close_forelock": 1.25, "crown_occiput": 1.10, "temple_sweep": 1.25,
+    "side_fall": 1.32, "nape_fall": 1.40, "inner_coverage": 1.30,
 }
 # Linear-ish sRGB hair palette from the portrait: roots, then by guide tone
 # light platinum-gold, golden, dark blond. The underlayer stays darker.
 HAIR_ROOT = (48, 35, 24)
 CAP_SRGB = (92, 70, 46)
+CAP_CROWN_SRGB = (138, 110, 72)
 HAIR_TIPS = [(222, 192, 140), (182, 146, 98), (122, 94, 62)]
 
 
@@ -707,15 +708,16 @@ def portrait_groom(kenny, groom):
         x = p0[0] - MID
         if region == "front_crest" and x < 0.022:
             # Forward fringe: up off the hairline, over and down the forehead.
+            # Each point is held a few mm off the forehead (groom.on_scalp):
+            # a first route aimed 2.5 cm in front of the skin and stood out
+            # like a visor in three-quarter view (the owner circled it).
             drop = 1.770 - 0.016 * (0.5 + 0.5 * math.sin(phase)) - 0.010 * (x < -0.035)
             lean = -0.006 + 0.004 * math.sin(phase * 1.7)
-            set_guide(guide, kenny, [
-                (p0[0], p0[1], p0[2]),
-                (p0[0] + lean, 1.815, p0[2] + 0.014),
-                (p0[0] + 2 * lean, 1.806, 0.018),
-                (p0[0] + 3 * lean, 1.786, 0.022),
-                (p0[0] + 3.5 * lean, drop, 0.014)])
-            guide["radius_m"] *= 0.92
+            route = [(p0[0] + lean, 1.806, p0[2] + 0.010), (p0[0] + 2 * lean, 1.795, 0.0),
+                     (p0[0] + 3 * lean, 1.782, 0.0), (p0[0] + 3.5 * lean, drop, 0.0)]
+            lifts = (0.008, 0.007, 0.006, 0.005)
+            set_guide(guide, kenny, [tuple(p0)] + [tuple(groom.on_scalp(q, scalp, lift)) for q, lift in zip(route, lifts)])
+            guide["radius_m"] *= 0.85
             fringe += 1
         elif region == "front_crest":
             # Over to his left and down the side, held a set height off the
@@ -723,28 +725,28 @@ def portrait_groom(kenny, groom):
             # which stood up as a horn in front view; the owner circled it.)
             route = [(p0[0] + 0.012, 1.828, p0[2] - 0.020), (p0[0] + 0.030, 1.832, -0.060),
                      (p0[0] + 0.048, 1.808, -0.100), (p0[0] + 0.062, 1.770, -0.130), (p0[0] + 0.068, 1.725, -0.150)]
-            lifts = (0.009, 0.011, 0.012, 0.011, 0.010)
+            lifts = (0.005, 0.005, 0.005, 0.006, 0.006)
             set_guide(guide, kenny, [tuple(p0)] + [tuple(groom.on_scalp(q, scalp, lift)) for q, lift in zip(route, lifts)])
         elif region == "close_forelock":
             # His heavy right lock: from the parting down past the temple to
             # the brow's tail, then curling out over the cheekbone.
+            # Held 5-8 mm off the forehead and temple, like the fringe.
             d = (n - 2) * 0.003
-            set_guide(guide, kenny, [
-                (MID - 0.030 + d, 1.826, -0.034),
-                (MID - 0.048 + d, 1.836, -0.004),
-                (MID - 0.064 + d, 1.796, 0.002),
-                (MID - 0.071 + d, 1.758, -0.008),
-                (MID - 0.078 + d, 1.728, -0.022),
-                (MID - 0.092 + d, 1.705, -0.046)])
+            route = [(MID - 0.030 + d, 1.826, -0.034), (MID - 0.046 + d, 1.818, -0.012),
+                     (MID - 0.060 + d, 1.790, -0.010), (MID - 0.068 + d, 1.758, -0.016),
+                     (MID - 0.075 + d, 1.730, -0.026), (MID - 0.086 + d, 1.708, -0.046)]
+            lifts = (0.007, 0.008, 0.007, 0.006, 0.006, 0.006)
+            set_guide(guide, kenny, [tuple(groom.on_scalp(q, scalp, lift)) for q, lift in zip(route, lifts)])
+            guide["radius_m"] *= 0.85
         elif region == "temple_sweep" and x < 0:
             # His right side falls over the ear to the jaw.
             j = n % 5
             set_guide(guide, kenny, [
                 (p0[0], p0[1], p0[2]),
-                (MID - 0.088 - 0.002 * j, 1.770, -0.045 - 0.004 * j),
-                (MID - 0.104 - 0.002 * j, 1.715, -0.066 - 0.004 * j),
-                (MID - 0.110 - 0.002 * j, 1.655, -0.080 - 0.004 * j),
-                (MID - 0.106 - 0.002 * j, 1.600, -0.090 - 0.004 * j)])
+                (MID - 0.085 - 0.002 * j, 1.770, -0.045 - 0.004 * j),
+                (MID - 0.098 - 0.002 * j, 1.715, -0.066 - 0.004 * j),
+                (MID - 0.104 - 0.002 * j, 1.655, -0.080 - 0.004 * j),
+                (MID - 0.103 - 0.002 * j, 1.600, -0.090 - 0.004 * j)])
         elif region in ("crown_occiput", "temple_sweep"):
             # Volume: lift each lock off the skull, most at its middle.
             points = [np.array(kenny.game(b.co)) for b in guide.data.splines[0].bezier_points]
@@ -752,12 +754,15 @@ def portrait_groom(kenny, groom):
             lifted = []
             for i, q in enumerate(points):
                 out = (q - centre) / np.linalg.norm(q - centre)
-                lifted.append(tuple(q + out * 0.010 * math.sin(math.pi * min(1, 1.4 * i / (len(points) - 1)))))
+                lifted.append(tuple(q + out * (-0.004 if region == "crown_occiput" else 0.004)
+                                    * math.sin(math.pi * min(1, 1.4 * i / (len(points) - 1)))))
             set_guide(guide, kenny, lifted)
         elif region == "side_fall":
-            # Fuller, wider side masses framing the face.
+            # Measured against the portrait's outline (hair_size in the
+            # audit): R8's side masses ran wide at the brow and eye line,
+            # so they draw in there and keep their width below.
             points = [kenny.game(b.co) for b in guide.data.splines[0].bezier_points]
-            spread = (0, 0.10, 0.14, 0.12, 0.08, 0.05, 0.04)
+            spread = (0, -0.01, -0.03, 0.04, 0.08, 0.04, 0)
             wide = [(MID + (q[0] - MID) * (1 + spread[i]), q[1], q[2]) for i, q in enumerate(points)]
             set_guide(guide, kenny, wide)
     for guide in guides:
@@ -888,7 +893,11 @@ def coat_bundle_surfaces(kenny, groom, atlas):
         stripe = 0.87 + 0.12 * math.sin(270 * x + 24 * z + 6 * math.sin(y * 12))
         # Shadowed dark blond, so gaps between curls read as hair in shade.
         alpha = item.color[3]
-        item.color = (*(linear(np.array(CAP_SRGB) / 255) * stripe), alpha)
+        # Lighter over the crown, where the portrait's dark roots break up
+        # into blond rather than reading as a skullcap.
+        crown = float(kenny.smooth((y - 1.795) / 0.040))
+        cap_srgb = np.array(CAP_SRGB) + (np.array(CAP_CROWN_SRGB) - CAP_SRGB) * crown
+        item.color = (*(linear(cap_srgb / 255) * stripe), alpha)
     cap_uv = cap.data.uv_layers.active.data
     for loop in cap.data.loops:
         cap_uv[loop.index].uv = cap_uvs[loop.vertex_index]

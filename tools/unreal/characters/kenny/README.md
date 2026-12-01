@@ -45,11 +45,19 @@ The owner judged the 07:48 build too pale against his new studio portrait ([kenn
   - `curled_sampler` wraps the groom's sampler so every lock winds into a loose curl (`CURL`, by region). `LOCK_RADIUS` thickens the locks so they close into a mass.
   - Colour is the portrait's: dark roots (`HAIR_ROOT`) into platinum-gold, golden or dark-blond lengths (`HAIR_TIPS`, by guide tone), a darker underlayer, and the cap a shadowed dark blond (`CAP_SRGB`).
   - The re-routed locks take the build's positional head/neck/spine weights, the rule R8's were made by. Copying R8's weights by index would no longer fit their positions.
+  - **Sized to the portrait** (the owner: "ensure the hair isn't too big"). [hair_size.py](hair_size.py) reads the head-and-hair outline against the backdrop in the portrait and in a render at its pose, levelled on the eye line in IPD units ([hair_size_2026_12_01.txt](hair_size_2026_12_01.txt)).
+    - The first groom stood 2.55 IPD above the eyes against his 2.30, and ran 0.35-0.6 IPD too wide from brow to eye.
+    - Now it is 2.33 tall and within about 0.1 IPD of his width from forehead to jaw.
+    - The crown and front locks are held 5-7 mm off the scalp, the side masses are drawn in at the brow and filled out below the eyes, and the crown locks are thinner.
+    - The fringe and the right lock are held 5-8 mm off the forehead, where they had stood out like a visor in three-quarter view (circled by the owner).
+    - The cap is lighter over the crown (`CAP_CROWN_SRGB`), where it read as a skullcap.
   - **Still short of the portrait:** the locks are thick swept tubes, so the wet, fine, separated curls read as rope up close. A gap at the crown shows the cap when seen from above, and the dark cap still shows behind the ear in profile. An exact match needs a strand or hair-card groom (Blender curves exported to an Unreal Groom asset), which is a new asset rather than a refinement of this one.
 - **Unchanged.** The bind, UVs, body weights, eye geometry, gear and triangles (111,731).
 - **Determinism.** Two rebuilds differ in one TANGENT value of the head primitive, by 1e-4: Blender's threaded tangent pass. The 07:48 file differs from a rebuild in the same accessor, so this predates the pass. Everything else, every texture included, is byte-identical.
 
 ## Mac pickup
+
+The full, current Mac steps are in [MAC_HANDOFF.md](MAC_HANDOFF.md); this list is the original 07:48 version, kept for reference.
 
 1. Compare both GLBs with Kenny's live Unreal skeletal mesh and groom. Import into a staging folder through Interchange, then reimport on Kenny's existing compatible Skeleton. The body and groom use the same 67-joint bind as R8. Carry existing material overrides, LODs, animation routes, physics bodies, facial expressions and sockets across the test. The mesh contains the sculpt. Check any existing runtime face sculpt or upper-body bulk before combining the layers.
 2. Use the GLB's new eye map (`Kenny_Eye_BlueGrey`) on `xmaterial_7d08cd4d239faf3`, in place of the old brown iris texture. Use the revised albedo for `xmaterial_c3d4d9e78b44a79` and the four graded torso and arm atlases, then compare the neck, chest and hands under a single exposure. Read the skin textures as colour. **Leave the skin material's tint at white.** The grade is in the textures, so Godot's `KENNY_SKIN_TINT` on top would double it. Use the existing native roughness, pore detail and scatter controls for close-ups.

@@ -12692,6 +12692,14 @@ with a new studio portrait (`gauntlet/refs/characters/kenny_portrait_2026_12_01.
   - Not yet exact: the tube groom reads as rope up close, and the cap still
     shows at the crown and behind the ear. Fine, wet curls need a strand or
     card groom.
+- **Hair sized to the portrait** (the owner: "ensure the hair isn't too
+  big"). `hair_size.py` compares outlines at the portrait's pose. The first
+  groom stood 2.55 IPD above the eyes against his 2.30, and up to 0.6 IPD too
+  wide. It is now 2.33, and within about 0.1 IPD of his width from forehead to
+  jaw. The fringe and right lock no longer stand off the forehead like a
+  visor (circled by the owner).
+- **Mac handover:** `tools/unreal/characters/kenny/MAC_HANDOFF.md` (branch
+  `ccr-85ebb17b-lsph4c`).
 - **Correction.** The irises are brown, as Codex's notes say. An earlier note
   in this pass called them grey from a thumbnail; they render brown up close.
 - **Open:**
