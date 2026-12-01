@@ -1,0 +1,98 @@
+{
+  "portrait_2026_12_01.jpg": {
+    "ipd_px": 149.11,
+    "roll_deg": -9.38,
+    "right": {
+      "eye_width_ipd": 0.4244,
+      "aperture_over_width": 0.3536,
+      "upper_lid_over_iris_r": 0.607,
+      "lower_lid_under_iris_r": 0.974,
+      "iris_radius_ipd": 0.091,
+      "canthal_tilt_deg": -8.29,
+      "brow_above_lid_ipd": 0.1629,
+      "brow_arch_ipd": 0.0926,
+      "brow_length_ipd": 0.6149
+    },
+    "left": {
+      "eye_width_ipd": 0.4366,
+      "aperture_over_width": 0.3396,
+      "upper_lid_over_iris_r": 0.636,
+      "lower_lid_under_iris_r": 0.95,
+      "iris_radius_ipd": 0.0885,
+      "canthal_tilt_deg": -7.31,
+      "brow_above_lid_ipd": 0.1331,
+      "brow_arch_ipd": 0.0839,
+      "brow_length_ipd": 0.6429
+    },
+    "nose": {
+      "length_root_to_base_ipd": 0.8228,
+      "alar_width_ipd": 0.5807,
+      "bridge_side_width_ipd": 0.178,
+      "inner_canthi_ipd": 0.5234
+    }
+  },
+  "codex_0748_pose_2_15.png": {
+    "ipd_px": 109.33,
+    "roll_deg": 0.17,
+    "right": {
+      "eye_width_ipd": 0.4243,
+      "aperture_over_width": 0.337,
+      "upper_lid_over_iris_r": 0.631,
+      "lower_lid_under_iris_r": 0.849,
+      "iris_radius_ipd": 0.0936,
+      "canthal_tilt_deg": -6.54,
+      "brow_above_lid_ipd": 0.2086,
+      "brow_arch_ipd": 0.0976,
+      "brow_length_ipd": 0.6323
+    },
+    "left": {
+      "eye_width_ipd": 0.4542,
+      "aperture_over_width": 0.3106,
+      "upper_lid_over_iris_r": 0.655,
+      "lower_lid_under_iris_r": 0.77,
+      "iris_radius_ipd": 0.095,
+      "canthal_tilt_deg": -6.05,
+      "brow_above_lid_ipd": 0.1853,
+      "brow_arch_ipd": 0.0941,
+      "brow_length_ipd": 0.6667
+    },
+    "nose": {
+      "length_root_to_base_ipd": 0.8161,
+      "alar_width_ipd": 0.5795,
+      "bridge_side_width_ipd": 0.1794,
+      "inner_canthi_ipd": 0.5196
+    }
+  },
+  "this_pass_pose_2_15.png": {
+    "ipd_px": 110.38,
+    "roll_deg": 0.14,
+    "right": {
+      "eye_width_ipd": 0.4228,
+      "aperture_over_width": 0.339,
+      "upper_lid_over_iris_r": 0.67,
+      "lower_lid_under_iris_r": 0.871,
+      "iris_radius_ipd": 0.0892,
+      "canthal_tilt_deg": -7.11,
+      "brow_above_lid_ipd": 0.1638,
+      "brow_arch_ipd": 0.089,
+      "brow_length_ipd": 0.6265
+    },
+    "left": {
+      "eye_width_ipd": 0.4452,
+      "aperture_over_width": 0.3252,
+      "upper_lid_over_iris_r": 0.611,
+      "lower_lid_under_iris_r": 0.84,
+      "iris_radius_ipd": 0.0946,
+      "canthal_tilt_deg": -5.84,
+      "brow_above_lid_ipd": 0.1426,
+      "brow_arch_ipd": 0.081,
+      "brow_length_ipd": 0.6511
+    },
+    "nose": {
+      "length_root_to_base_ipd": 0.8085,
+      "alar_width_ipd": 0.5942,
+      "bridge_side_width_ipd": 0.1764,
+      "inner_canthi_ipd": 0.5192
+    }
+  }
+}

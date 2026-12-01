@@ -12652,6 +12652,24 @@ with a new studio portrait (`gauntlet/refs/characters/kenny_portrait_2026_12_01.
   hair pattern onto the portrait's dark-brown, ginger and gold, fitted the
   same way. The rendered beard is G/R 0.595, B/R 0.498 against the
   portrait's 0.60/0.50.
+- **Eyes, brows and nose** (the owner: "Inspect the reference photo's eye
+  shape, also is there a slight darkness underneath the eyes... also inspect
+  the eyebrows and nose. We need an exact match"). The new
+  `face_metrics.py` (MediaPipe Face Mesh) finds the portrait's pose (2° yaw,
+  15° from above) and measures there:
+  - Brows: 0.163/0.133 of the IPD above the lid; ours were 0.209/0.183 and
+    are now 0.164/0.143.
+  - Lower lid: 0.97/0.95 iris radii under the centre; ours were 0.83/0.75,
+    now 0.87/0.84.
+  - Outer-corner tilt: -8.3/-7.3°; ours were -5.7/-6.4°, now -7.1/-5.8°.
+  - Alar width: 0.581; ours was 0.606, now 0.594.
+  - The fixes: lowered lids that slide over the eyeball (with an assertion
+    that nothing enters it), narrower nostril wings, brows re-sampled 4 mm
+    lower and warmed, a lid crease shadow, and a brown under-eye crescent in
+    place of a red rim.
+  - Not matched: his blue-grey irises (Kenny stays brown, the owner's earlier
+    call), wet catchlights and lash line (native materials in Unreal), and
+    single-photo depth.
 - **Correction.** The irises are brown, as Codex's notes say. An earlier note
   in this pass called them grey from a thumbnail; they render brown up close.
 - **Open:**

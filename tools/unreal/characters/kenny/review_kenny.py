@@ -146,6 +146,10 @@ def main():
     # touching the textures, to choose a grade before baking it.
     parser.add_argument("--skin-multiply", default="")
     parser.add_argument("--view-transform", default="AgX")
+    # Extra head views as yaw:pitch in degrees (pitch > 0 looks down from
+    # above), comma-separated, e.g. --orbit=-8:6,0:12 to match a reference
+    # photo's pose. Each is saved as kenny_orbit_<yaw>_<pitch>.png.
+    parser.add_argument("--orbit", default="")
     parser.add_argument("--views", default=",".join(v[0] for v in VIEWS))
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     args.out.mkdir(parents=True, exist_ok=True)
@@ -159,13 +163,15 @@ def main():
                        args.view_transform)
     if args.exposure == "grey":
         scene.view_settings.exposure = calibrate_exposure(scene, cam, args.out)
-    for label, yaw, height, distance, lens in VIEWS:
-        if label not in args.views.split(","):
-            continue
-        a = math.radians(yaw)
+    views = [v for v in VIEWS if v[0] in args.views.split(",")]
+    for spec in filter(None, args.orbit.split(",")):
+        yaw, pitch = (float(v) for v in spec.split(":"))
+        views.append((f"orbit_{yaw:g}_{pitch:g}", yaw, 1.70, 0.95, 85, pitch))
+    for label, yaw, height, distance, lens, *pitch in views:
+        a, e = math.radians(yaw), math.radians(pitch[0] if pitch else 0)
         target = Vector((.004, -.02, height))
         cam.data.lens = lens
-        cam.location = target + Vector((math.sin(a), -math.cos(a), 0)) * distance
+        cam.location = target + Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e))) * distance
         cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
         scene.render.filepath = str(args.out / f"kenny_{label}.png")
         bpy.ops.render.render(write_still=True)

@@ -37,6 +37,9 @@ SCULPT = [
     ((0.086, 1.455, 0.017), (0.085, 0.053, 0.075), (0, -0.0010, -0.0030), True),
     ((0.125, 1.476, -0.130), (0.110, 0.067, 0.098), (0, -0.0050, 0.0020), True),
     ((0.056, 1.151, 0.065), (0.075, 0.087, 0.092), (0, 0, 0.0025), True),
+    # 1 Dec portrait, pose-matched (face_metrics.py): his alar width is 0.58
+    # IPD against our 0.61. Draw each nostril wing in by 0.8 mm.
+    ((0.017, 1.676, 0.002), (0.008, 0.011, 0.011), (-0.0016, 0, 0), True),
 ]
 
 # Linear albedo grade on Kenny's torso and arm atlases; the head follows it
@@ -57,12 +60,32 @@ BEARD_PALETTE_SRGB = np.array([[86, 51, 38], [164, 98, 82], [204, 134, 104]]) / 
 # projected skin and stubble, which keeps the skin showing between hairs.
 BEARD_STRENGTH = 0.75
 BEARD_FIT = np.array([0.84, 0.63, 0.36])
+# Brows and under-eyes against the 1 Dec portrait at its pose: his brows sit
+# 0.13-0.16 IPD above the upper lid against our 0.18-0.21 (about 3 mm), and
+# read sandy (G/R 0.64, B/R 0.51) where ours were cooler (B/R 0.56). Under
+# each eye he has a soft brown shadow, a quarter darker than the cheek; ours
+# was a red rim (G/R 0.55). Linear multiplies, fitted with review_kenny.py.
+BROW_DROP_M = 0.004
+BROW_GRADE = np.array([0.90, 0.85, 0.70])
+UNDER_EYE_GRADE = np.array([0.72, 0.95, 1.06])
+# The upper-lid crease: in the portrait a soft shadow line about 4 mm above
+# the lashes gives his hooded look; ours was a smooth lid.
+CREASE_GRADE = np.array([0.74, 0.70, 0.68])
 # Kenny's dark-blond roots, linear: the bed under the hairline and its fade.
 ROOT_COLOUR = np.array([0.034, 0.022, 0.014])
 
 LIDS = [
     ((0.031, 1.721, -0.018), (0.0175, 0.008, 0.020), (0, 0.0028, 0.0005), True),
     ((0.031, 1.706, -0.020), (0.016, 0.007, 0.021), (0, -0.0017, 0.0004), True),
+]
+# The 1 Dec portrait against a render at its pose (2 deg yaw, 15 deg from
+# above; face_metrics.py): his lower lid sits at 0.95-0.97 iris radii under
+# the iris centre against our 0.75-0.83, and his outer corners droop
+# -7.3/-8.3 deg against our -5.7/-6.4. Lower the lid 1.1 mm at its centre and
+# the outer corner 0.6 mm. These slide over the eyeball (glide_on_eyes).
+LIDS_PORTRAIT = [
+    ((0.032, 1.705, -0.017), (0.015, 0.0065, 0.016), (0, -0.0019, 0), True),
+    ((0.046, 1.713, -0.026), (0.007, 0.007, 0.010), (0, -0.0006, 0), True),
 ]
 
 
@@ -73,6 +96,35 @@ def points(obj, kenny):
 def weights(obj):
     names = [g.name for g in obj.vertex_groups]
     return [tuple((names[g.group], g.weight) for g in v.groups) for v in obj.data.vertices]
+
+
+def eye_spheres(eye_points):
+    """Least-squares sphere for each eyeball, from the protected eye vertices."""
+    spheres = []
+    for side in (eye_points[:, 0] > MID, eye_points[:, 0] <= MID):
+        q = eye_points[side]
+        solve = np.linalg.lstsq(np.c_[2 * q, np.ones(len(q))], (q ** 2).sum(axis=1), rcond=None)[0]
+        spheres.append((solve[:3], float(np.sqrt(solve[3] + solve[:3] @ solve[:3]))))
+    return spheres
+
+
+def glide_on_eyes(eye_points, held, moved):
+    """Keep each lid vertex's distance from its eyeball's centre through a move.
+
+    Lowering a lid straight down would lift its margin off the eyeball, which
+    curves away below the iris, and open a gap into the socket. Holding the
+    radial distance slides the lid over the eye instead.
+    """
+    out = moved.copy()
+    for centre, radius in eye_spheres(eye_points):
+        near = (np.linalg.norm(held - centre, axis=1) < radius + 0.008) & np.any(moved != held, axis=1)
+        d0 = np.linalg.norm(held[near] - centre, axis=1)
+        offset = moved[near] - centre
+        out[near] = centre + offset * (d0 / np.linalg.norm(offset, axis=1))[:, None]
+        inside_before = np.count_nonzero(np.linalg.norm(held - centre, axis=1) < radius - 0.0003)
+        inside_after = np.count_nonzero(np.linalg.norm(out - centre, axis=1) < radius - 0.0003)
+        assert inside_after <= inside_before, "a lid vertex moved into the eyeball"
+    return out
 
 
 def fit_body(kenny):
@@ -103,6 +155,9 @@ def fit_body(kenny):
     eye_skin = np.ones(len(before))
     eye_skin[list(protected)] = 0
     fitted, normal_fit = kenny.field_numpy(fitted, normal_fit, loops, LIDS, mask=eye_skin)
+    held = fitted.copy()
+    fitted, normal_fit = kenny.field_numpy(fitted, normal_fit, loops, LIDS_PORTRAIT, mask=eye_skin)
+    fitted = glide_on_eyes(before[sorted(protected)], held, fitted)
     assert np.max(np.abs(fitted[list(protected)] - before[list(protected)])) < 1e-8
     assert np.array_equal(fitted[before[:, 1] < 1.06], before[before[:, 1] < 1.06])
     kenny.set_game_geometry(body, fitted, normal_fit, world, axes)
@@ -375,6 +430,51 @@ def box_blur(image, radius):
     return out.astype(np.float32)
 
 
+def portrait_eyes(kenny, colour):
+    """Lower and warm the brows; lay a soft brown shadow under each eye."""
+    rows, cols, x, y, depth = head_texels(kenny, colour.shape[:2])
+    ax = np.abs(x)
+    front = (depth > -0.07) & (ax < 0.075)
+    # Brows: move the painted brow, and the skin either side of it, down by
+    # BROW_DROP_M. Each texel in the band takes the colour from BROW_DROP_M
+    # above it; the lid crease below is compressed, the forehead stretched.
+    lift = (kenny.smooth((y - 1.716) / 0.006) * (1 - kenny.smooth((y - 1.748) / 0.020))
+            * (1 - kenny.smooth((ax - 0.062) / 0.012)) * front)
+    band = lift > 0
+    source_y = y[band] + BROW_DROP_M * lift[band]
+    tree = KDTree(int(np.count_nonzero(front)))
+    for i, (px, py) in enumerate(zip(x[front], y[front])):
+        tree.insert((px, py, 0), i)
+    tree.balance()
+    lookup = np.flatnonzero(front)
+    found = np.array([lookup[tree.find((px, py, 0))[1]] for px, py in zip(x[band], source_y)])
+    colour[rows[band], cols[band]] = colour[rows[found], cols[found]]
+    # Brow hairs warmed to his sandy colour, along the lowered arch.
+    arch = 1.727 - BROW_DROP_M + 0.0042 * np.sin(math.pi * np.clip((ax - 0.013) / 0.050, 0, 1))
+    brow = (np.exp(-((y - arch) / 0.0055) ** 2) * kenny.smooth((ax - 0.006) / 0.008)
+            * (1 - kenny.smooth((ax - 0.060) / 0.012)) * front)
+    colour[rows, cols] *= 1 + brow[:, None] * (BROW_GRADE - 1)
+    # Under-eye: a crescent from the lower lid's bulge down into the trough,
+    # where ours was a red rim. Clear of the lid margin itself.
+    under = np.zeros_like(x)
+    crease = np.zeros_like(x)
+    for eye_x in (0.032, -0.032):
+        u = (x - eye_x) / 0.017
+        v = (y - (1.7020 - 0.0025 * u ** 2)) / 0.0050
+        margin = 1 - kenny.smooth((y - (1.7062 - 0.002 * u ** 2)) / 0.0010)
+        under = np.maximum(under, np.exp(-u ** 4 - v ** 2) * margin)
+        # The crease follows the lid's arc, a little flatter, 4 mm over it.
+        c = (y - (1.7225 + 0.0016 * (1 - np.clip(u, -1.2, 1.2) ** 2))) / 0.0017
+        crease = np.maximum(crease, np.exp(-c ** 2 - (u / 1.05) ** 6))
+    under *= front
+    crease *= front
+    colour[rows, cols] *= 1 + under[:, None] * (UNDER_EYE_GRADE - 1)
+    colour[rows, cols] *= 1 + crease[:, None] * (CREASE_GRADE - 1)
+    return {"brow_texels_moved": int(np.count_nonzero(band)),
+            "brow_texels": int(np.count_nonzero(brow > 0.5)), "under_eye_texels": int(np.count_nonzero(under > 0.5)),
+            "crease_texels": int(np.count_nonzero(crease > 0.5))}
+
+
 def warm_beard(kenny, colour):
     """Map the stubble's hair pattern onto the portrait's beard palette.
 
@@ -449,6 +549,7 @@ def fit_skin(kenny, portrait, output):
         acc[y, x] += blend[..., None] * (target - colour[row, col])
     colour += acc / np.maximum(1, amount[..., None])
     forehead = even_forehead(kenny, colour)
+    eyes = portrait_eyes(kenny, colour)
     beard = warm_beard(kenny, colour)
     fitted = srgb(np.clip(colour, 0, 1))
     kenny.material_image(material, pack("Kenny_Head_Likeness", fitted, output))
@@ -467,6 +568,7 @@ def fit_skin(kenny, portrait, output):
             srgb(reference) - np.array([fitted[pos] for pos, _ in seam]), axis=1))),
         "linear_gain": gain.tolist(),
         "forehead": forehead,
+        "eyes": eyes,
         "beard": beard,
     }
 
