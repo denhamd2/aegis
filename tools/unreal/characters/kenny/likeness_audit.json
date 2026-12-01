@@ -86,6 +86,19 @@
       ],
       "hairline_centre_m": 1.7988,
       "root_texels": 106382
+    },
+    "beard": {
+      "beard_texels": 573597,
+      "median_srgb_before": [
+        0.5764999985694885,
+        0.2939999997615814,
+        0.2071000039577484
+      ],
+      "median_srgb_after": [
+        0.4571000039577484,
+        0.23770000040531158,
+        0.1655000001192093
+      ]
     }
   },
   "triangles": {
@@ -96,7 +109,7 @@
     "CurlUndercoat": 2112
   },
   "assets": {
-    "kenny_body_unreal.glb": "8ee50df4a1437379d0a9f0e34ed498b84e479071935d34fd2f573f312a7b4919",
+    "kenny_body_unreal.glb": "584473faf41fb42ead18fc7366fd31a434328916e4957b502ee5d70a5d224c54",
     "kenny_groom_unreal.glb": "367194bddd1a195bbaf74d09bed3b508ed44688e6e61f70b9098aff6f69df9f2"
   }
 }

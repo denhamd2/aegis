@@ -12646,9 +12646,15 @@ with a new studio portrait (`gauntlet/refs/characters/kenny_portrait_2026_12_01.
 - **Unchanged.** Geometry, the bind, weights, eyes and the groom, which is
   byte-identical. Triangles are still 111,731.
 - **Mac.** Keep the Unreal skin tint at white, or the grade doubles.
+- **Beard** (the owner: "His beard looks a little too grey, match that of my
+  reference photo"). The stubble rendered ash-grey: a pale patch under the
+  lip, cool sides, and nearly as light as the cheek. `warm_beard` maps its
+  hair pattern onto the portrait's dark-brown, ginger and gold, fitted the
+  same way. The rendered beard is G/R 0.595, B/R 0.498 against the
+  portrait's 0.60/0.50.
+- **Correction.** The irises are brown, as Codex's notes say. An earlier note
+  in this pass called them grey from a thumbnail; they render brown up close.
 - **Open:**
-  - The iris is grey (renders grey-blue, like the portrait), although
-    Codex's notes called it brown. The owner's call.
   - One head tangent value varies by 1e-4 between rebuilds. This predates
     the pass and comes from Blender's threaded tangent pass.
   - The portrait's fringe over the forehead and its wet ringlets are groom

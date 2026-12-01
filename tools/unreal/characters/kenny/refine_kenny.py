@@ -46,6 +46,17 @@ SCULPT = [
 # read pale pink-white). Red is held at +20%: matching the portrait's level
 # as well would push the albedo past real skin, and its sheen is not colour.
 SKIN_GRADE = np.array([1.20, 0.67, 0.52])
+# His beard in the 1 Dec portrait, sRGB: the dark hairs along the jaw, the
+# chin's median and the golden light hairs. The beard's own hair pattern is
+# mapped onto this palette (warm_beard).
+BEARD_PALETTE_SRGB = np.array([[86, 51, 38], [164, 98, 82], [204, 134, 104]]) / 255
+# Albedo compensation (green, blue, level) for the sheen and AgX tonemap,
+# fitted with review_kenny.py: the rendered beard at the portrait's G/R 0.60,
+# B/R 0.50 and 0.65 of the cheek's level.
+# How far each beard texel moves to its palette colour: the rest is the
+# projected skin and stubble, which keeps the skin showing between hairs.
+BEARD_STRENGTH = 0.75
+BEARD_FIT = np.array([0.84, 0.63, 0.36])
 # Kenny's dark-blond roots, linear: the bed under the hairline and its fade.
 ROOT_COLOUR = np.array([0.034, 0.022, 0.014])
 
@@ -351,6 +362,54 @@ def even_forehead(kenny, colour):
             "root_texels": int(np.count_nonzero(roots > 0.5))}
 
 
+def box_blur(image, radius):
+    """Three box passes along each axis: close to a Gaussian, sigma ~ radius."""
+    out = image.astype(np.float64)
+    for axis in (0, 1):
+        for _ in range(3):
+            pad = [(0, 0)] * out.ndim
+            pad[axis] = (radius + 1, radius)
+            total = np.cumsum(np.pad(out, pad, mode="edge"), axis=axis)
+            out = (np.take(total, range(2 * radius + 1, total.shape[axis]), axis=axis)
+                   - np.take(total, range(0, total.shape[axis] - 2 * radius - 1), axis=axis)) / (2 * radius + 1)
+    return out.astype(np.float32)
+
+
+def warm_beard(kenny, colour):
+    """Map the stubble's hair pattern onto the portrait's beard palette.
+
+    The stubble rendered ash-grey: a pale patch under the lower lip, cool dark
+    sides, light hairs at B/R 0.65 against the portrait's 0.53, and the chin
+    nearly as light as the cheek (0.76 against 0.62). Each texel's brightness
+    against its surroundings (the hairs, not the patchy level underneath)
+    picks a colour from dark brown through ginger to gold.
+    """
+    rows, cols, x, y, depth = head_texels(kenny, colour.shape[:2])
+    ax = np.abs(x)
+    # Chin and jaw: up to the mouth at the front, rising to the lower cheek
+    # at the sides, back along the jaw towards the ear.
+    top = 1.636 + 0.020 * kenny.smooth((ax - 0.022) / 0.030)
+    # Wide feathers: stubble thins out into the cheek rather than stopping.
+    jaw = (1 - kenny.smooth((y - top + 0.006) / 0.018)) * kenny.smooth((y - 1.574) / 0.010)
+    jaw *= (1 - kenny.smooth((ax - 0.066) / 0.020)) * kenny.smooth((depth + 0.115) / 0.030)
+    moustache = (kenny.smooth((y - 1.643) / 0.003) * (1 - kenny.smooth((y - 1.656) / 0.009))
+                 * (1 - kenny.smooth((ax - 0.026) / 0.014)) * kenny.smooth((depth + 0.030) / 0.012))
+    lip = np.exp(-(x / 0.024) ** 4 - ((y - 1.6405) / 0.0072) ** 4) * kenny.smooth((depth + 0.021) / 0.015)
+    beard = np.clip(np.maximum(jaw, moustache) * (1 - lip), 0, 1) * BEARD_STRENGTH
+    luma = colour @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    detail = np.log2(np.maximum(luma, 1e-4) / np.maximum(box_blur(luma, 6), 1e-4))[rows, cols]
+    t = np.clip(0.5 + detail / 0.8, 0, 1)[:, None]
+    dark, mid, light = linear(BEARD_PALETTE_SRGB) * np.r_[1, BEARD_FIT[:2]] * BEARD_FIT[2]
+    hair = np.where(t < 0.5, dark + (mid - dark) * 2 * t, mid + (light - mid) * (2 * t - 1))
+    texel = colour[rows, cols]
+    colour[rows, cols] = texel + beard[:, None] * (hair - texel)
+    inside = beard > 0.5 * BEARD_STRENGTH
+    before = np.median(texel[inside], axis=0)
+    return {"beard_texels": int(np.count_nonzero(inside)),
+            "median_srgb_before": srgb(before).round(4).tolist(),
+            "median_srgb_after": srgb(np.median(colour[rows[inside], cols[inside]], axis=0)).round(4).tolist()}
+
+
 def fit_skin(kenny, portrait, output):
     material = bpy.data.materials[kenny.HEAD]
     old_image = next(n.image for n in material.node_tree.nodes if n.type == "TEX_IMAGE")
@@ -390,6 +449,7 @@ def fit_skin(kenny, portrait, output):
         acc[y, x] += blend[..., None] * (target - colour[row, col])
     colour += acc / np.maximum(1, amount[..., None])
     forehead = even_forehead(kenny, colour)
+    beard = warm_beard(kenny, colour)
     fitted = srgb(np.clip(colour, 0, 1))
     kenny.material_image(material, pack("Kenny_Head_Likeness", fitted, output))
     # The owned RGBA files carry legacy alpha payloads. Treat the albedo as
@@ -407,6 +467,7 @@ def fit_skin(kenny, portrait, output):
             srgb(reference) - np.array([fitted[pos] for pos, _ in seam]), axis=1))),
         "linear_gain": gain.tolist(),
         "forehead": forehead,
+        "beard": beard,
     }
 
 
