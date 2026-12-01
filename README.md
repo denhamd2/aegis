@@ -12715,3 +12715,52 @@ with a new studio portrait (`gauntlet/refs/characters/kenny_portrait_2026_12_01.
   - The portrait's fringe over the forehead and its wet ringlets are groom
     work, not attempted here.
   - The Unreal import and the M1 check need the Mac.
+
+## 1 Dec: Kenny's moveset, matched to AEW Fight Forever
+
+The owner: "Research AEW Fight Forever for Kenny's moveset and wrestling
+style. Ensure ours matches as closely to that as possible, based on the
+animations and moves we already have in the game." The full research,
+mapping and gaps are in `gauntlet/refs/kenny_moveset.md`.
+
+- **Research.** The game's moves video (already catalogued) and
+  `FFMoveLibrary` give his Fight Forever set:
+  - **Signatures:** Running V-Trigger 3, the Powerbomb/V-Trigger Combo, and
+    Snap Dragon Suplexes 2 and 3.
+  - **Finishers:** One Winged Angel, Running V-Trigger 1, V-Trigger, the
+    Avalanche One Winged Angel and the Middle Rope V-Trigger.
+  - Search results (AEW Games Wiki, Operation Sports, Sportskeeda, All Elite
+    Moves) confirm the inputs and his style. Those pages themselves are
+    outside this environment's network allowlist.
+  - All seven of his own library moves were already his. The work was
+    placement.
+- **Changes:**
+  - The snap dragons move from his ordinary grapple and power draws into his
+    signatures, at signature damage (32, the V-Trigger's).
+  - The Mexican Destroyer (Penta's) is gone.
+  - New: a V-Trigger into the corner, corner chops, and a diving crossbody
+    onto a man just up.
+  - `MovePlaybook` places V-Trigger 1 and the combo in the middle of the
+    match. On the library default (the stretch run), the snap dragons crowded
+    them out: standing V-Trigger 9 → 1 and combo 5 → 0 over nine matches.
+- **Not changed, with reasons:**
+  - V-Trigger 1 stays a signature, though Fight Forever calls it a special.
+    As a finisher, an ungated rebound V-Trigger could end a match early.
+  - Running V-Trigger 1 stays a running attack. The running-finisher slot is
+    Roman's Spear stalk.
+  - The Frog Splash (Christian Cage's in FF) was the owner's 24 Nov choice,
+    so it is flagged rather than removed.
+- **Measured.** `flow_probe` Kenny v Cody, seeds 1-9, old (from a worktree)
+  against new:
+  - Kenny's wins: 5 and 5.
+  - Signature lands a match: 1.67 and 1.56.
+  - V-Trigger knees: 18 and 20.
+  - Corner V-Trigger: 0 and 8.
+  - Combo 5 and 5; snap dragons 19 as everyday grapples against 4 as
+    signatures.
+- **Tests.** 224 across 12 suites pass, including a new test pinning his set
+  to his Fight Forever moves and fits.
+- **Unreal.** Part 2 of `tools/unreal/characters/kenny/MAC_HANDOFF.md` covers
+  the move-sync bundle (the snap dragons' new damage), his `FMoveset` for
+  `AegisStory::MovesetOf`, the match-story placements, the tiers the port
+  lacks, and the determinism gate.

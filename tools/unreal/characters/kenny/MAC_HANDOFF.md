@@ -143,3 +143,107 @@ compare against.
   work, and belong in Unreal.
 - **The Godot game is unchanged:** its Kenny keeps his own maps and brown
   eyes. This pass is the Unreal asset only.
+
+---
+
+# Part 2: Kenny's Fight Forever moveset (1 Dec)
+
+The owner: "Research AEW Fight Forever for Kenny's moveset and wrestling style.
+Ensure ours matches as closely to that as possible, based on the animations
+and moves we already have in the game." The research, the Fight
+Forever-to-ours table and the gaps are in
+[`gauntlet/refs/kenny_moveset.md`](../../../../gauntlet/refs/kenny_moveset.md).
+Godot is changed and tested; this part brings the port into line. Nothing new
+was animated, so there are no new clips to import.
+
+## What changed in Godot
+
+- **Signatures** are now Fight Forever's set: V-Trigger 1, the
+  Powerbomb/V-Trigger Combo, Snap Dragon Suplex 2 and Snap Dragon Suplex 3.
+  The two snap dragons were ordinary grapple and power draws before.
+- **The snap dragons hit as signatures:** 16/12/4 (head/torso/legs, total 32,
+  the V-Trigger's), up from the library's 10/8/2. The AI reaches for a
+  signature only when the weakest one in the draw would put the man down
+  (`WrestlerAI._opponent_is_ripe`), so at 20 they held all his signatures
+  back.
+- **The match story places his V-Triggers** (`MovePlaybook`): V-Trigger 1 in
+  the middle of the match, twice; the Powerbomb/V-Trigger Combo in the
+  middle, once. The snap dragons were already in the middle, twice and once.
+  Without this, the snap dragons crowded his knees out of the signature draw
+  until late.
+- **The Mexican Destroyer is gone** from his power draw. It is Penta's move in
+  Fight Forever, not Kenny's.
+- **New:** a V-Trigger into the corner (`running_corner_knee`), chops at a man
+  in the corner (`strike_chop`), and a diving crossbody off the top onto a man
+  just up (`dive_crossbody`).
+
+## Do this in Unreal
+
+1. **Refresh the move data.** This commit touches `game/resources/moves/`, so
+   the **Unreal move sync** workflow publishes `aegis-moves-<commit>` for it.
+   Import that bundle with `import_move_sync.py`, as
+   [`tools/unreal/MOVE_SYNC.md`](../../MOVE_SYNC.md) describes. Check the
+   `snap_dragon_suplex_2` and `snap_dragon_suplex_3` rows in
+   `DT_AegisMoves` now read 16/12/4.
+2. **Set Kenny's moveset** in `AegisStory::MovesetOf`. The port has five
+   tiers, and the row names are the move file stems:
+
+   ```cpp
+   FMoveset Kenny;
+   Kenny.Strike = { "strike_chop", "strike_jab", "strike_hook", "strike_kick_heavy",
+       "strike_cross", "strike_front_kick_body", "strike_turning_back_kick_body",
+       "strike_clinch_knee_body", "strike_side_kick_knockdown", "strike_arm_hook_takedown" };
+   Kenny.Grapple = { "grapple_vertical_suplex", "power_bodyslam" };
+   Kenny.Power = { "power_powerslam", "tiger_driver_98" };
+   Kenny.Signature = { "v_trigger_1", "powerbomb_v_trigger_combo",
+       "snap_dragon_suplex_2", "snap_dragon_suplex_3" };
+   Kenny.Finisher = { "one_winged_angel" };
+   // Keep his existing TauntClip and TauntTicks.
+   ```
+
+   - If he already has an entry, replace its move lists with these.
+     `mexican_destroyer` must not appear anywhere in his set.
+   - If he has no entry yet, add one, the same way Ricochet's is described
+     in `gauntlet/refs/ricochet_moveset.md`.
+   - Rebuild with `build.sh`: there is no Live Coding in the Mac build.
+3. **Tiers the port does not have yet.** Record these for when the running,
+   rebound, corner, dive and top-rope set-ups are ported; they are Godot's
+   values today:
+   - **Running:** `running_v_trigger_3` (guaranteed), `running_v_trigger_1`,
+     `running_attack_clothesline`, `strike_running_flying_knee`,
+     `running_grapple_inverted_drop`, `running_cyclone_kick`,
+     `running_spinning_back_elbow`
+   - **Rebound:** `v_trigger_1`, `rebound_slam`, `rebound_hurricanrana`
+   - **Corner:** `running_corner_knee`. **Corner strike:** `strike_chop`
+   - **Dive:** `dive_tope_suicida`, `dive_springboard_moonsault`
+   - **Top rope:** `diving_frog_splash`. **Top rope standing:**
+     `dive_crossbody`
+   - **Do not put V-Trigger 1 in his Finisher tier**, even though Fight
+     Forever calls it a special. In Godot, a finisher-tier move counts as
+     one everywhere, including off the ropes, where nothing gates it. That
+     lets an early Irish whip end in a "finisher" pin. Check whether the
+     port has the same hole before considering it.
+4. **The match story.** If the port has a `MovePlaybook` equivalent (each
+   move's place in the match and a per-match cap), give
+   `ff_v_trigger_1` the middle with 2 uses, `ff_powerbomb_v_trigger_combo`
+   the middle with 1, `ff_snap_dragon_suplex_2` the middle with 2 and
+   `ff_snap_dragon_suplex_3` the middle with 1. Godot's values are in
+   `game/core/match/move_playbook.gd`, `OVERRIDES`. If the port has no
+   equivalent, note that its AI will draw all four signatures evenly from
+   the start.
+5. **Play it.** Run a Kenny vs Cody AI match in PIE. Watch for V-Triggers
+   and both snap dragons as signatures, the One Winged Angel finish, and no
+   Mexican Destroyer. Capture a snap dragon and the powerbomb combo with
+   `shot.py`.
+6. **Determinism gate.** If the 600-tick baseline match involves Kenny, its
+   hash will change: his draws and the snap dragons' damage changed. Re-record
+   it, noting this commit as the cause. If it does not involve Kenny and the
+   hash still moves, stop and find out why.
+
+## Report back
+
+Say whether the snap dragon rows read 16/12/4 and paste Kenny's final
+`FMoveset`. Say whether the port has the match-story placement from step 4.
+Godot's measured baseline for comparison is the flow-probe table in
+`gauntlet/refs/kenny_moveset.md`, Checks. Then report the PIE match: which signatures landed, how it ended,
+and the determinism result.

@@ -348,8 +348,15 @@ TIER_DAMAGE = {"signature": (10.0, 8.0, 2.0), "special": (16.0, 12.0, 4.0)}
 # 16/12/4): at the library's signature 10/8/2 it would be the weakest in the
 # draw and hold every signature he has back, as the Code Breaker did Cody's.
 # A powerbomb and then the knee: a little over the knee alone.
+# The snap dragons joined that draw on 1 Dec, as Fight Forever lists them
+# (gauntlet/refs/kenny_moveset.md). At 10/8/2 they dropped the gate from the
+# V-Trigger's 32 to 20, and in flow_probe (kenny,cody, seeds 1-3) his
+# signatures fell from 2/2/5 a match to 0/1/1, the first at 288 s instead of
+# 69-176 s. The neck dropped on the mat: the V-Trigger's 32.
 DRAW_DAMAGE = {"code_breaker_1": (18.0, 6.0, 2.0),
-               "powerbomb_v_trigger_combo": (18.0, 14.0, 4.0)}
+               "powerbomb_v_trigger_combo": (18.0, 14.0, 4.0),
+               "snap_dragon_suplex_2": (16.0, 12.0, 4.0),
+               "snap_dragon_suplex_3": (16.0, 12.0, 4.0)}
 LEG_FAMILIES = {"submission"}
 
 

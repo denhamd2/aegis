@@ -151,18 +151,18 @@ func test_kenny_batch_one_is_built_and_his() -> void:
 
 
 ## Kenny batch 2 (26 Oct): the snap dragons and the combo, the last of his
-## Fight Forever set, each in the draw he throws it from. The combo's damage
-## is not below the V-Trigger's: the signature rung opens on the weakest
-## signature in the draw (WrestlerAI._opponent_is_ripe).
+## Fight Forever set. Since 1 Dec all three sit in his signature draw, as
+## Fight Forever lists them (gauntlet/refs/kenny_moveset.md), not in his
+## ordinary grapples. The combo's damage is not below the V-Trigger's.
 func test_kenny_batch_two_is_built_and_his() -> void:
 	var kenny := Roster.by_id("kenny")
 	var ff := "res://resources/moves/ff/%s.tres"
 	for m: String in ["snap_dragon_suplex_2", "snap_dragon_suplex_3", "powerbomb_v_trigger_combo"]:
 		assert_bool(FFMoveLibrary.is_built(m)).override_failure_message(m).is_true()
 		assert_array(FFMoveLibrary.fits_of("kenny")).contains([m])
-	assert_array(kenny.moveset["grapple"]).contains([ff % "snap_dragon_suplex_2"])
-	assert_array(kenny.moveset["power"]).contains([ff % "snap_dragon_suplex_3"])
-	assert_array(kenny.moveset["signature"]).contains([ff % "powerbomb_v_trigger_combo"])
+		assert_array(kenny.moveset["signature"]).contains([ff % m])
+		for tier: String in ["grapple", "power"]:
+			assert_array(kenny.moveset[tier]).not_contains([ff % m])
 	assert_str(PairedContacts.family(load(ff % "snap_dragon_suplex_2"))).is_equal("none")
 	assert_str(PairedContacts.family(load(ff % "powerbomb_v_trigger_combo"))).is_equal("waist")
 	var combo: MoveDef = load(ff % "powerbomb_v_trigger_combo")
@@ -173,6 +173,33 @@ func test_kenny_batch_two_is_built_and_his() -> void:
 	# Frame data is the clip's: the knee lands 4.63 s in (sig_loops loop 5).
 	assert_int(combo.startup_frames).is_equal(278)
 	assert_int(FFMoveLibrary.progress().x).is_greater_equal(27)
+
+
+## Kenny's set against Fight Forever's (gauntlet/refs/kenny_moveset.md, 1 Dec):
+## every library move he throws is his in the game or one of his fits, never
+## another wrestler's signature. The one exception is the owner's: the Diving
+## Frog Splash (Christian Cage's in FF), added to Kenny on 24 Nov. And the
+## corner and the top rope are his too, not empty.
+func test_kenny_throws_only_his_fight_forever_moves() -> void:
+	var kenny := Roster.by_id("kenny")
+	var allowed: Array = FFMoveLibrary.fits_of("kenny") + ["diving_frog_splash"]
+	for tier: String in kenny.moveset:
+		for path: String in kenny.moveset[tier]:
+			if path.contains("/ff/"):
+				assert_array(allowed).override_failure_message("%s: %s" % [tier, path]) \
+						.contains([path.get_file().get_basename()])
+	assert_array(kenny.moveset["corner"]).is_equal(["res://resources/moves/running_corner_knee.tres"])
+	assert_array(kenny.moveset["corner_strike"]).is_equal(["res://resources/moves/strike_chop.tres"])
+	assert_array(kenny.moveset["top_rope_standing"]).is_equal(["res://resources/moves/dive_crossbody.tres"])
+	# No signature below the V-Trigger: the weakest in the draw sets when he
+	# reaches for one (WrestlerAI._opponent_is_ripe). The snap dragons at the
+	# library's 20 held his signatures back to 0-1 a match (flow_probe, 1 Dec).
+	var total := func(m: MoveDef) -> float:
+		return m.damage_head + m.damage_torso + m.damage_arms + m.damage_legs
+	var knee: MoveDef = load("res://resources/moves/ff/v_trigger_1.tres")
+	for path: String in kenny.moveset["signature"]:
+		assert_float(total.call(load(path))).override_failure_message(path) \
+				.is_greater_equal(total.call(knee))
 
 
 ## A library move finds its hold (PairedContacts): filed as ff/<move>.tres,

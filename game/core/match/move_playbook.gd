@@ -49,6 +49,14 @@ const OVERRIDES := {
 	# never came up in two tallied matches.
 	&"ff_snap_dragon_suplex_2": [Place.MID, 2],
 	&"ff_snap_dragon_suplex_3": [Place.MID, 1],
+	# His standing V-Trigger and the powerbomb combo share that signature
+	# draw since 1 Dec (gauntlet/refs/kenny_moveset.md). Left on the default
+	# (the stretch run, once), the story offered only the snap dragons until
+	# late: over nine seeded Kenny v Cody matches the standing V-Trigger fell
+	# from 9 to 1 and the combo from 5 to 0. The knee is his staple, like the
+	# running one; the combo is a Fight Forever signature, like the dragons.
+	&"ff_v_trigger_1": [Place.MID, 2],
+	&"ff_powerbomb_v_trigger_combo": [Place.MID, 1],
 }
 
 

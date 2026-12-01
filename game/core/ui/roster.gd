@@ -291,15 +291,21 @@ static func entries() -> Array:
 				M + "strike_clinch_knee_body.tres",
 				M + "strike_side_kick_knockdown.tres",
 				M + "strike_arm_hook_takedown.tres"],
-		# The snap dragons: the snap in his grapples, the bridging one with
-		# his power moves.
-		"grapple": [M + "grapple_vertical_suplex.tres", M + "power_bodyslam.tres",
-				M + "ff/snap_dragon_suplex_2.tres"],
-		"power": [M + "power_powerslam.tres", M + "ff/tiger_driver_98.tres",
-				M + "ff/snap_dragon_suplex_3.tres", M + "ff/mexican_destroyer.tres"],
-		# The V-Trigger: the knee off the wrist; and the powerbomb with the
-		# knee after it.
-		"signature": [M + "ff/v_trigger_1.tres", M + "ff/powerbomb_v_trigger_combo.tres"],
+		# His ordinary grapples. The snap dragons moved up to his signatures
+		# (gauntlet/refs/kenny_moveset.md), and the Mexican Destroyer, Penta's
+		# in Fight Forever and no fit of Kenny's, is gone.
+		"grapple": [M + "grapple_vertical_suplex.tres", M + "power_bodyslam.tres"],
+		# The Tiger Driver '98: Cody's in Fight Forever, but one of Kenny's own
+		# trademarks and a fit of his in FFMoveLibrary.
+		"power": [M + "power_powerslam.tres", M + "ff/tiger_driver_98.tres"],
+		# Fight Forever's signatures (ff_video_catalogue.md, 8:01-8:38): the
+		# V-Trigger off the wrist, the powerbomb with the knee after it, and
+		# both snap dragons. Running V-Trigger 3, the fourth, leads his
+		# running draw. V-Trigger 1 is a special in FF, but stays here: as a
+		# finisher it would count as one off the ropes too (rebound), where
+		# nothing gates it.
+		"signature": [M + "ff/v_trigger_1.tres", M + "ff/powerbomb_v_trigger_combo.tres",
+				M + "ff/snap_dragon_suplex_2.tres", M + "ff/snap_dragon_suplex_3.tres"],
 		# And on the run: into a man doubled over, or into the face of one
 		# standing.
 		"running": [M + "ff/running_v_trigger_3.tres", M + "ff/running_v_trigger_1.tres",
@@ -318,6 +324,14 @@ static func entries() -> Array:
 		# Kick or Cutter, the spot's other endings.
 		"dive": [M + "dive_tope_suicida.tres", M + "dive_springboard_moonsault.tres"],
 		"top_rope": [M + "ff/diving_frog_splash.tres"],
+		# At a man in the corner: the V-Trigger into the buckle (All Elite
+		# Moves' "V-Trigger in corner"; FF's corner finisher, the Avalanche One
+		# Winged Angel, has no clip), and the chops there first.
+		"corner": [M + "running_corner_knee.tres"],
+		"corner_strike": [M + "strike_chop.tres"],
+		# Off the top onto a man just up below the corner: the diving
+		# crossbody (All Elite Moves).
+		"top_rope_standing": [M + "dive_crossbody.tres"],
 	}
 	return list
 
