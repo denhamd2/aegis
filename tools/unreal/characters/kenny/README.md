@@ -34,7 +34,8 @@ The owner judged the 07:48 build too pale against his new studio portrait ([kenn
   - A `SCULPT` row narrows the sides of the face. On the mesh, the half-width at the eyes goes from 74.7 to 72.0 mm (-3.6%), and at the temples from 72.1 to 70.1 mm.
   - `MOUTH_NARROW` brings each mouth corner in 1.7 mm, with the mouth interior, so the closed lips still cover it. The eyes are asserted unchanged.
   - Chin and jaw length are not changed: the two references disagree on their direction, because those measures are sensitive to head pitch.
-  - Head size: nothing in these head-and-shoulders photos sets a scale. His height stays at his billed 1.829 m (`Roster.stature_m`).
+  - Head size: nothing in these head-and-shoulders photos sets a scale.
+  - **Height: billed 6'0" (1.829 m),** the owner's choice on 1 Dec. AEW, Cagematch and IMDb all list 6'0". Fan estimates of about 5'10" are unverified, and Roman and Cody also use billed heights. The GLB stands 1.837 m (boot sole to crown, without the hair). Godot scales it at runtime to 1.829 (`Roster.stature_scale()`, 0.99565). Unreal must apply the same uniform scale to the visual skeletal mesh component, not bake it into the asset; see [MAC_HANDOFF.md](MAC_HANDOFF.md), step 2.
   - MediaPipe's face model regresses toward an average face and barely registers millimetre changes, so widths are checked on the mesh.
 - **Hair: the portrait is the reference** (the owner), with the three-view and back photos for the back. `portrait_groom` re-routes the existing 101 guides without changing their step or side counts, so the triangles are unchanged:
   - Ten front guides become a fringe of curls over the forehead.

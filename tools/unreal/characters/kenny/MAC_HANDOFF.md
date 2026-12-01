@@ -5,8 +5,8 @@ it covers the `ue.py`, `shot.py` and `build.sh` bridges this uses.
 
 ## Where it is
 
-- **Branch:** `ccr-85ebb17b-lsph4c` on `denhamd2/aegis`, not yet merged to
-  `main`. Get it with `git fetch origin ccr-85ebb17b-lsph4c && git checkout ccr-85ebb17b-lsph4c`.
+- **Branch:** merged to `main` on `denhamd2/aegis` (also on
+  `ccr-85ebb17b-lsph4c`). Pull `main`.
 - **Base:** the branch is built on Codex's `codex/unreal-staged-assets`, so it
   also carries that branch's staged Unreal work (Aubrey Edwards referee, Cody
   and Roman pose and throw fixes, the aerials, the set pieces, show beams).
@@ -44,8 +44,12 @@ numbers are in [README.md](README.md).
   - **Irises: blue-grey,** now the owner's choice. The old brown iris texture
     is retired.
 - **Proportions.** The face is narrower at the cheekbones and temples (-3.6%
-  at the eyes), and the mouth is about 7% narrower. Height stays at
-  1.829 m.
+  at the eyes), and the mouth is about 7% narrower.
+- **Height: his billed 6'0" (1.829 m),** confirmed by the owner on 1 Dec.
+  AEW, Cagematch and IMDb all list 6'0". Fan sites estimate about 5'10", but
+  nothing official confirms that, and Roman and Cody use their billed
+  heights too. The GLB is not rescaled: it stands **1.837 m**, from boot sole
+  to crown, without the hair. The height is applied at runtime (step 2).
 - **Hair: re-routed to the portrait.**
   - A curly fringe falls over the forehead, with the heavy lock to his right
     brow.
@@ -71,28 +75,41 @@ numbers are in [README.md](README.md).
    physics asset, sockets and animation routing. If his skeletal mesh had a
    runtime face sculpt or upper-body bulk, switch it off: the shape is baked
    into the mesh now.
-2. **Skin materials.**
+2. **Height.** Do as Godot does (`WrestlerController.physique_height` and
+   `Roster.Entry.stature_scale()`). Scale Kenny's **visual skeletal mesh
+   component** uniformly by **0.99565** (1.829 / 1.837), with the hair
+   components that follow it. Do not scale the actor root or the capsule.
+   Do not bake the scale into the asset: that would change the skeleton's
+   reference pose and break the shared animations.
+   - **Check:** in the bind pose, the Body mesh's top (bounds max Z above the
+     boot soles) reads **182.9 cm ± 0.5**, not 183.7.
+   - If the port does not apply roster heights yet, use the same rule for
+     the other two: Cody 1.880 / 1.837 = **1.02341**, Roman 1.905 / 1.866 =
+     **1.02090** (Roman's model height is calibrated by eye height; see
+     `game/core/ui/roster.gd`). Then Roman stands an inch over Cody and
+     Cody two inches over Kenny, as billed.
+3. **Skin materials.**
    - Use the GLB albedo for the head (`xmaterial_c3d4d9e78b44a79`) and the
      four torso and arm skin materials.
    - **Set any skin tint to white.** The warmth is baked in, so Godot's
      `KENNY_SKIN_TINT` (0.73/0.65/0.59) on top would double it.
    - Keep the native roughness, pore detail and subsurface controls.
-3. **Eyes.** On `xmaterial_7d08cd4d239faf3`, use the GLB's eye map
+4. **Eyes.** On `xmaterial_7d08cd4d239faf3`, use the GLB's eye map
    (`Kenny_Eye_BlueGrey`) in place of the brown iris texture.
-4. **Hair** (the meshes `CurlCap`, `CurlSlick`, `CurlRinglets`,
+5. **Hair** (the meshes `CurlCap`, `CurlSlick`, `CurlRinglets`,
    `CurlUndercoat`).
    - The colour lives in the vertex colours: multiply the fibre atlas by the
      vertex RGB.
    - Vertex alpha runs root to tip, for the sway: check it arrives as data.
    - Opaque shading. A lower roughness than the skin reads closer to the
      portrait's wet look.
-5. **Capture with `shot.py`, at the live arena exposure:**
+6. **Capture with `shot.py`, at the live arena exposure:**
    - neutral front, both three-quarters, profile and back
    - the portrait's own view, 2° yaw and 15° above at eye height. In Blender
      this is `review_kenny.py --orbit=2:15`; aim the editor camera the same
      way.
    - the hard camera and a broadcast camera
-6. **Check in motion.**
+7. **Check in motion.**
    - Entrance, V-Trigger, the One-Winged Angel, head turns and bumps.
    - The fringe and the right lock must not cut into the forehead, eyes or
      brow under head motion.
@@ -100,17 +117,18 @@ numbers are in [README.md](README.md).
      jaw height on his right.
    - Mouth corners while talking or selling; lids against the eyeball in
      close-ups.
-7. **Performance.** Two wrestlers at 60 fps on the M1 target. The triangle
+8. **Performance.** Two wrestlers at 60 fps on the M1 target. The triangle
    count is unchanged, but check the hair's overdraw with
    `PerfToolset.GpuProfilerToolset`.
-8. **Determinism gate.** Run the 600-tick baseline from the
+9. **Determinism gate.** Run the 600-tick baseline from the
    `unreal-editor` skill. These are art assets and should not move it; if
    the hash changes, find out why before accepting.
 
 ## Report back
 
-Send the captures from step 5, side by side with the portrait, and say what
-you changed in the materials. Then say whether steps 6-8 pass. The
+Send the captures from step 6, side by side with the portrait, and say what
+you changed in the materials. Report the crown height you measured in
+step 2, then say whether steps 7-9 pass. The
 `likeness_review_skin.jpg` sheet in this folder is the Blender baseline to
 compare against.
 

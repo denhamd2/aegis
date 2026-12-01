@@ -12698,8 +12698,15 @@ with a new studio portrait (`gauntlet/refs/characters/kenny_portrait_2026_12_01.
   wide. It is now 2.33, and within about 0.1 IPD of his width from forehead to
   jaw. The fringe and right lock no longer stand off the forehead like a
   visor (circled by the owner).
-- **Mac handover:** `tools/unreal/characters/kenny/MAC_HANDOFF.md` (branch
-  `ccr-85ebb17b-lsph4c`).
+- **Mac handover:** `tools/unreal/characters/kenny/MAC_HANDOFF.md`, merged
+  to `main`.
+- **Height** (the owner: "Ensure his height is accurate to real life Kenny",
+  then billed 6'0" over fan estimates of 5'10"). Godot already stands him at
+  1.829 m (`Roster.stature_m`). The GLB measures 1.837 m (boot sole to crown,
+  without the hair), and nothing in the Unreal handover scaled it. The
+  handover now has a height step: uniform 0.99565 on the visual skeletal
+  mesh component, checked at 182.9 cm. It carries the matching factors for
+  Cody (1.02341) and Roman (1.02090).
 - **Correction.** The irises are brown, as Codex's notes say. An earlier note
   in this pass called them grey from a thumbnail; they render brown up close.
 - **Open:**
