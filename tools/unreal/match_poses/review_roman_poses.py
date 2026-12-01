@@ -121,6 +121,15 @@ class RomanPoseTransfer:
             bpy.context.view_layer.update()
 
 
+def load_roman_transfer(profile_path):
+    source = profile_path.read_text()
+    mapping = dict(re.findall(r'"([^"]+)":\s*"([^"]+)"', source.split("const BONE_MAP :=", 1)[1].split("}", 1)[0]))
+    helper_block = source.split("const HELPER_BONES :=", 1)[1].split("\n]", 1)[0]
+    helpers = [(helper, driver, float(share), twist == "true") for helper, driver, share, twist in
+               re.findall(r'\["([^"]+)", "([^"]+)", ([0-9.]+), (true|false)\]', helper_block)]
+    return RomanPoseTransfer(mapping, helpers)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--legacy", type=Path, required=True)
@@ -138,11 +147,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     pair = json.loads((HERE / "match_poses_60fps.json").read_text())["grapple_guillotine"]
     rig_profile = args.rig_profile or args.actor.parents[2] / "core/match/roman_model.gd"
-    source = rig_profile.read_text()
-    mapping = dict(re.findall(r'"([^"]+)":\s*"([^"]+)"', source.split("const BONE_MAP :=", 1)[1].split("}", 1)[0]))
-    helper_block = source.split("const HELPER_BONES :=", 1)[1].split("\n]", 1)[0]
-    helpers = [(helper, driver, float(share), twist == "true") for helper, driver, share, twist in
-               re.findall(r'\["([^"]+)", "([^"]+)", ([0-9.]+), (true|false)\]', helper_block)]
+    transfer = load_roman_transfer(rig_profile)
     profile = {
         "packs": ((args.legacy, SHARED),
                   (HERE.parent / "entrance" / "entrance_animations_60fps.glb", ENTRANCE),
@@ -153,8 +158,8 @@ def main():
         "left_views": {"Ula_Fala_Off", "Title_Raise", "Roman_Match_Beckon", "Guillotine_Attacker"},
         "pair": pair,
         "partner": args.defender,
-        "bone_map": mapping,
-        "transfer": RomanPoseTransfer(mapping, helpers),
+        "bone_map": transfer.mapping,
+        "transfer": transfer,
         "camera_scale": 2.68,
         "camera_raise": .14,
         "sample_ticks": {"Guillotine_Attacker": (22, 42, 62), "Finger_Hold": (28,),

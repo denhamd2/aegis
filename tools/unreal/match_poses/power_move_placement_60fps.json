@@ -1,0 +1,343 @@
+{
+  "power_bodyslam": {
+    "impact_tick": 56,
+    "defender_root_height_offsets_m": [
+      [
+        0,
+        0
+      ],
+      [
+        52,
+        0
+      ],
+      [
+        56,
+        -0.06
+      ],
+      [
+        60,
+        -0.23
+      ],
+      [
+        64,
+        -0.3
+      ],
+      [
+        68,
+        -0.27
+      ],
+      [
+        72,
+        -0.25
+      ]
+    ],
+    "expected_original_timing": {
+      "startup_frames": 26,
+      "active_frames": 10,
+      "recovery_frames": 36,
+      "total_frames": 72
+    },
+    "revised_timing": {
+      "startup_frames": 56,
+      "active_frames": 10,
+      "recovery_frames": 6,
+      "total_frames": 72
+    }
+  },
+  "power_powerslam": {
+    "defender_root_height_offsets_m": [
+      [
+        0,
+        0
+      ],
+      [
+        52,
+        0
+      ],
+      [
+        58,
+        -0.135
+      ],
+      [
+        64,
+        -0.1
+      ],
+      [
+        72,
+        -0.12
+      ],
+      [
+        82,
+        -0.18
+      ],
+      [
+        90,
+        -0.21
+      ]
+    ]
+  },
+  "ff_powerbomb_1": {
+    "defender_root_height_offsets_m": [
+      [
+        0,
+        0
+      ],
+      [
+        70,
+        0
+      ],
+      [
+        74,
+        0.19
+      ],
+      [
+        78,
+        0.18
+      ],
+      [
+        86,
+        0.13
+      ],
+      [
+        94,
+        0.03
+      ],
+      [
+        98,
+        0.015
+      ],
+      [
+        110,
+        0.055
+      ],
+      [
+        120,
+        0.065
+      ]
+    ]
+  },
+  "ff_fireman_carry_bomb_2": {
+    "impact_tick": 86,
+    "defender_root_height_offsets_m": [
+      [
+        0,
+        0
+      ],
+      [
+        72,
+        0
+      ],
+      [
+        80,
+        -0.08
+      ],
+      [
+        86,
+        -0.215
+      ],
+      [
+        90,
+        -0.19
+      ],
+      [
+        94,
+        -0.155
+      ],
+      [
+        98,
+        -0.1
+      ],
+      [
+        110,
+        -0.04
+      ],
+      [
+        120,
+        0
+      ]
+    ],
+    "expected_original_timing": {
+      "startup_frames": 80,
+      "active_frames": 6,
+      "recovery_frames": 34,
+      "total_frames": 120
+    },
+    "revised_timing": {
+      "startup_frames": 86,
+      "active_frames": 6,
+      "recovery_frames": 28,
+      "total_frames": 120
+    },
+    "defender_root_planar_offsets_m": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        42,
+        0,
+        0
+      ],
+      [
+        56,
+        0,
+        -0.12
+      ],
+      [
+        64,
+        0,
+        -0.13
+      ],
+      [
+        70,
+        0,
+        -0.1
+      ],
+      [
+        80,
+        0,
+        -0.045
+      ],
+      [
+        92,
+        0,
+        0
+      ],
+      [
+        120,
+        0,
+        0
+      ]
+    ]
+  },
+  "ff_chokeslam_1": {
+    "impact_tick": 74,
+    "defender_root_height_offsets_m": [
+      [
+        0,
+        0
+      ],
+      [
+        72,
+        0
+      ],
+      [
+        76,
+        0.02
+      ],
+      [
+        82,
+        0.052
+      ],
+      [
+        94,
+        0.012
+      ],
+      [
+        108,
+        0.033
+      ]
+    ],
+    "expected_original_timing": {
+      "startup_frames": 68,
+      "active_frames": 6,
+      "recovery_frames": 34,
+      "total_frames": 108
+    },
+    "revised_timing": {
+      "startup_frames": 74,
+      "active_frames": 6,
+      "recovery_frames": 28,
+      "total_frames": 108
+    }
+  },
+  "ff_tiger_driver_98": {
+    "defender_root_height_offsets_m": [
+      [
+        0,
+        0
+      ],
+      [
+        86,
+        0
+      ],
+      [
+        90,
+        -0.085
+      ],
+      [
+        92,
+        -0.125
+      ],
+      [
+        98,
+        -0.1
+      ],
+      [
+        106,
+        -0.065
+      ],
+      [
+        118,
+        -0.025
+      ],
+      [
+        144,
+        0
+      ]
+    ],
+    "defender_root_planar_offsets_m": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        44,
+        0,
+        0
+      ],
+      [
+        56,
+        0.05,
+        -0.08
+      ],
+      [
+        64,
+        0.05,
+        -0.1
+      ],
+      [
+        74,
+        0.08,
+        -0.09
+      ],
+      [
+        82,
+        0.26,
+        -0.07
+      ],
+      [
+        86,
+        0.54,
+        -0.055
+      ],
+      [
+        92,
+        0.36,
+        -0.03
+      ],
+      [
+        102,
+        0.25,
+        0
+      ],
+      [
+        144,
+        0.25,
+        0
+      ]
+    ]
+  }
+}
