@@ -39,6 +39,16 @@ SCULPT = [
     ((0.056, 1.151, 0.065), (0.075, 0.087, 0.092), (0, 0, 0.0025), True),
 ]
 
+# Linear albedo grade on Kenny's torso and arm atlases; the head follows it
+# through fit_skin's seam match. Fitted with review_kenny.py (grey-card
+# exposure, AgX) so the rendered face carries the owner's 1 Dec studio
+# portrait's warmth: face mean G/R 0.66, B/R 0.55 (it was 0.78/0.69, which
+# read pale pink-white). Red is held at +20%: matching the portrait's level
+# as well would push the albedo past real skin, and its sheen is not colour.
+SKIN_GRADE = np.array([1.20, 0.67, 0.52])
+# Kenny's dark-blond roots, linear: the bed under the hairline and its fade.
+ROOT_COLOUR = np.array([0.034, 0.022, 0.014])
+
 LIDS = [
     ((0.031, 1.721, -0.018), (0.0175, 0.008, 0.020), (0, 0.0028, 0.0005), True),
     ((0.031, 1.706, -0.020), (0.016, 0.007, 0.021), (0, -0.0017, 0.0004), True),
@@ -233,6 +243,114 @@ def register_portrait(kenny, portrait_path, colour, torso_colour):
     return int(np.count_nonzero(coverage > .50))
 
 
+def grade_body_skin(kenny, output):
+    """Warm the torso and arm albedo by SKIN_GRADE before the head is fitted."""
+    report = {}
+    for name in sorted(kenny.SKIN):
+        if name == kenny.HEAD:
+            continue
+        material = bpy.data.materials[name]
+        image = next(node.image for node in material.node_tree.nodes if node.type == "TEX_IMAGE")
+        before = unpack(image)
+        after = srgb(np.clip(linear(before) * SKIN_GRADE, 0, 1))
+        stem = Path(kenny.SKIN[name]).stem
+        kenny.material_image(material, pack(f"Kenny_{stem}_graded", after, output))
+        clipped = float(np.mean(np.any(linear(before) * SKIN_GRADE > 1, axis=-1)))
+        report[stem] = {"median_srgb_before": np.median(before.reshape(-1, 3), axis=0).round(4).tolist(),
+                        "median_srgb_after": np.median(after.reshape(-1, 3), axis=0).round(4).tolist(),
+                        "clipped_fraction": round(clipped, 6)}
+    return report
+
+
+def head_texels(kenny, shape):
+    """Each front head texel's rest position: (rows, cols, x, y, depth)."""
+    body = bpy.data.objects["Body"]
+    mesh = body.data
+    positions = points(body, kenny)
+    uvs = mesh.uv_layers.active.data
+    h, w = shape
+    seen = np.zeros((h, w), dtype=bool)
+    out = []
+    for face in mesh.polygons:
+        if mesh.materials[face.material_index].name != kenny.HEAD:
+            continue
+        p = positions[list(face.vertices)]
+        if p[:, 2].max() < -0.125 or p[:, 1].max() < 1.578:
+            continue
+        uv = np.array([uvs[i].uv[:] for i in face.loop_indices])
+        for tri in ((0, 1, 2), (0, 2, 3))[:len(uv) - 2]:
+            px = np.c_[uv[list(tri), 0] * w, (1 - uv[list(tri), 1]) * h] - 0.5
+            lo = np.maximum(0, np.floor(px.min(axis=0)).astype(int))
+            hi = np.minimum([w - 1, h - 1], np.ceil(px.max(axis=0)).astype(int))
+            to_pixel = np.column_stack((px[1] - px[0], px[2] - px[0]))
+            if np.any(hi < lo) or abs(np.linalg.det(to_pixel)) < 1e-8:
+                continue
+            ys, xs = np.mgrid[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1]
+            bary = (np.c_[xs.ravel(), ys.ravel()] - px[0]) @ np.linalg.inv(to_pixel).T
+            bary = np.c_[1 - bary.sum(axis=1), bary]
+            inside = np.all(bary >= -0.004, axis=1)
+            rows, cols = ys.ravel()[inside], xs.ravel()[inside]
+            fresh = ~seen[rows, cols]
+            if not fresh.any():
+                continue
+            seen[rows[fresh], cols[fresh]] = True
+            out.append(np.c_[rows[fresh], cols[fresh], bary[inside][fresh] @ p[list(tri)]])
+    texels = np.concatenate(out)
+    return (texels[:, 0].astype(int), texels[:, 1].astype(int),
+            texels[:, 2] - MID, texels[:, 3], texels[:, 4])
+
+
+def hairline(kenny):
+    """Front hairline height against x: the cap's lowest edge in 1 cm bins."""
+    cap = bpy.data.objects["CurlCap"]
+    p = points(cap, kenny)
+    p = p[p[:, 2] > -0.065]
+    centres, heights = [], []
+    for x0 in np.arange(-0.085, 0.085, 0.01):
+        band = p[(p[:, 0] - MID >= x0) & (p[:, 0] - MID < x0 + 0.01)]
+        if len(band):
+            centres.append(x0 + 0.005)
+            heights.append(band[:, 1].min())
+    heights = np.convolve(np.pad(heights, 1, mode="edge"), [.25, .5, .25], mode="valid")
+    return np.array(centres), heights
+
+
+def even_forehead(kenny, colour):
+    """Carry the mid-face tone up the forehead, and lay roots under the hair.
+
+    register_portrait fades out by 1.757 m, so the band up to the hairline
+    (1.795 m at the centre) kept the older, paler projection. The portrait
+    shows one tanned face from brow to hair, darkening under the roots.
+    """
+    rows, cols, x, y, depth = head_texels(kenny, colour.shape[:2])
+    front = (depth > -0.06) & (np.abs(x) < 0.075)
+    mid = front & (np.abs(x) < 0.045) & (y > 1.660) & (y < 1.700)
+    brow = front & (np.abs(x) < 0.045) & (y > 1.750) & (y < 1.785)
+    mid_tone = np.median(colour[rows[mid], cols[mid]], axis=0)
+    brow_tone = np.median(colour[rows[brow], cols[brow]], axis=0)
+    # Full chroma from the mid-face; half the level, since a lit forehead does
+    # read a little brighter than the cheeks in the portrait.
+    level = (mid_tone.mean() / brow_tone.mean()) ** 0.5
+    gain = np.clip(mid_tone / mid_tone.mean() * brow_tone.mean() / brow_tone * level, 0.5, 1.6)
+    up = kenny.smooth((y - 1.732) / 0.026) * front
+    colour[rows, cols] *= 1 + up[:, None] * (gain - 1)
+    # Roots: an 18 mm fade below the cap's edge into a dark bed above it, so
+    # the gaps between the cap's tips read as hair rather than bare scalp,
+    # and the edge carries the shadow and fine hairs the portrait shows under
+    # his fringe. Fine vertical strands break the fade up into a natural edge.
+    centres, heights = hairline(kenny)
+    edge = np.interp(x, centres, heights)
+    strands = 0.62 + 0.38 * np.sin(x * 2 * math.pi / 0.0021 + 7 * np.sin(x * 90)) ** 2
+    reach = 0.018 * (0.75 + 0.25 * np.sin(x * 2 * math.pi / 0.009 + 1.3))
+    reach *= 0.82 + 0.18 * np.sin(x * 2 * math.pi / 0.0037 + 3 * np.sin(x * 210))
+    roots = kenny.smooth((y - (edge - reach)) / reach) ** 0.6 * strands
+    roots = np.maximum(roots, kenny.smooth((y - edge) / 0.004)) * 0.9 * front
+    colour[rows, cols] = colour[rows, cols] * (1 - roots[:, None]) + ROOT_COLOUR * roots[:, None]
+    return {"mid_face_linear": mid_tone.round(4).tolist(), "forehead_linear_before": brow_tone.round(4).tolist(),
+            "forehead_gain": gain.round(4).tolist(), "hairline_centre_m": round(float(np.interp(0, centres, heights)), 4),
+            "root_texels": int(np.count_nonzero(roots > 0.5))}
+
+
 def fit_skin(kenny, portrait, output):
     material = bpy.data.materials[kenny.HEAD]
     old_image = next(n.image for n in material.node_tree.nodes if n.type == "TEX_IMAGE")
@@ -252,7 +370,8 @@ def fit_skin(kenny, portrait, output):
     raw = np.array([colour[pos] for pos, _ in seam])
     # Fit broad exposure/chroma from the nearest owned body material. Leave
     # skin texture and the separate eyes intact.
-    gain = np.clip(np.median(reference / np.maximum(raw, 0.016), axis=0), 0.75, 4.0)
+    # The floor admits SKIN_GRADE, which takes green and blue to about half.
+    gain = np.clip(np.median(reference / np.maximum(raw, 0.016), axis=0), 0.45, 4.0)
     colour *= gain
     reprojected = register_portrait(kenny, portrait, colour, np.median(reference, axis=0))
     # Continue local differences at real UV seam samples. Overlapping smooth
@@ -270,6 +389,7 @@ def fit_skin(kenny, portrait, output):
         amount[y, x] += blend
         acc[y, x] += blend[..., None] * (target - colour[row, col])
     colour += acc / np.maximum(1, amount[..., None])
+    forehead = even_forehead(kenny, colour)
     fitted = srgb(np.clip(colour, 0, 1))
     kenny.material_image(material, pack("Kenny_Head_Likeness", fitted, output))
     # The owned RGBA files carry legacy alpha payloads. Treat the albedo as
@@ -286,6 +406,7 @@ def fit_skin(kenny, portrait, output):
         "median_srgb_gap_after": float(np.median(np.linalg.norm(
             srgb(reference) - np.array([fitted[pos] for pos, _ in seam]), axis=1))),
         "linear_gain": gain.tolist(),
+        "forehead": forehead,
     }
 
 
@@ -464,7 +585,8 @@ def refine(source, portrait, output, kenny, groom):
     previous_triangles = kenny.audit()
     body_weights = weights(bpy.data.objects["Body"])
     hair_weights = {name: weights(bpy.data.objects[name]) for name in kenny.HAIR}
-    report = {"sculpt": fit_body(kenny), "skin": fit_skin(kenny, portrait, output)}
+    report = {"sculpt": fit_body(kenny), "body_grade": grade_body_skin(kenny, output)}
+    report["skin"] = fit_skin(kenny, portrait, output)
     shape_guides(kenny, groom)
     kenny.AUDIT_OVERRIDE = str(output)
     groom.build(kenny)
@@ -475,7 +597,7 @@ def refine(source, portrait, output, kenny, groom):
     assert weights(bpy.data.objects["CurlCap"]) == hair_weights["CurlCap"]
     assert kenny.audit() == previous_triangles
     report["triangles"] = previous_triangles
-    bpy.context.scene["kenny_unreal_likeness"] = "reference fit 2026-12-01"
+    bpy.context.scene["kenny_unreal_likeness"] = "reference fit and skin grade 2026-12-01"
     return report
 
 

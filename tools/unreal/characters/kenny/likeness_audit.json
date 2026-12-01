@@ -1,0 +1,102 @@
+{
+  "sculpt": {
+    "vertices_moved": 10048,
+    "head_max_mm": 5.072957403205613,
+    "body_max_mm": 6.060227375203683
+  },
+  "body_grade": {
+    "kenny_body_abdomen": {
+      "median_srgb_before": [
+        0.7843000292778015,
+        0.5216000080108643,
+        0.4156999886035919
+      ],
+      "median_srgb_after": [
+        0.8506,
+        0.433,
+        0.3034
+      ],
+      "clipped_fraction": 0.012531
+    },
+    "kenny_body_chest": {
+      "median_srgb_before": [
+        0.8156999945640564,
+        0.5098000168800354,
+        0.4000000059604645
+      ],
+      "median_srgb_after": [
+        0.8844,
+        0.423,
+        0.2915
+      ],
+      "clipped_fraction": 0.000167
+    },
+    "kenny_body_arm_l": {
+      "median_srgb_before": [
+        0.800000011920929,
+        0.53329998254776,
+        0.43140000104904175
+      ],
+      "median_srgb_after": [
+        0.8675,
+        0.4429,
+        0.3154
+      ],
+      "clipped_fraction": 0.021445
+    },
+    "kenny_body_arm_r": {
+      "median_srgb_before": [
+        0.819599986076355,
+        0.5372999906539917,
+        0.43140000104904175
+      ],
+      "median_srgb_after": [
+        0.8886,
+        0.4462,
+        0.3154
+      ],
+      "clipped_fraction": 0.039487
+    }
+  },
+  "skin": {
+    "border_samples": 31,
+    "portrait_texels_above_half_coverage": 1070630,
+    "median_srgb_gap_before": 0.1701255738735199,
+    "median_srgb_gap_after": 5.306487310008379e-06,
+    "linear_gain": [
+      1.19074285030365,
+      0.6449738144874573,
+      0.49931949377059937
+    ],
+    "forehead": {
+      "mid_face_linear": [
+        0.5956000089645386,
+        0.1307000070810318,
+        0.08129999786615372
+      ],
+      "forehead_linear_before": [
+        0.6172000169754028,
+        0.15929999947547913,
+        0.10369999706745148
+      ],
+      "forehead_gain": [
+        1.0075000524520874,
+        0.8564000129699707,
+        0.8181999921798706
+      ],
+      "hairline_centre_m": 1.7988,
+      "root_texels": 106382
+    }
+  },
+  "triangles": {
+    "Body": 74213,
+    "CurlCap": 1402,
+    "CurlSlick": 17576,
+    "CurlRinglets": 16428,
+    "CurlUndercoat": 2112
+  },
+  "assets": {
+    "kenny_body_unreal.glb": "8ee50df4a1437379d0a9f0e34ed498b84e479071935d34fd2f573f312a7b4919",
+    "kenny_groom_unreal.glb": "367194bddd1a195bbaf74d09bed3b508ed44688e6e61f70b9098aff6f69df9f2"
+  }
+}

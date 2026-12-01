@@ -12621,3 +12621,36 @@ Tests:
   Cross Rhodes at 0.094 m, and snap_dragon_suplex_3 at body 0.080.
 - The paired libraries are byte-identical; the fit passes were skipped
   because walks are not paired moves.
+
+## 1 Dec: Kenny's Unreal skin, warmed to the owner's portrait
+
+The owner picked up Codex's 07:48 Kenny likeness build (`codex/unreal-staged-assets`)
+with a new studio portrait (`gauntlet/refs/characters/kenny_portrait_2026_12_01.jpg`):
+"our skin colour is too pale compared to the reference".
+
+- **Cause.** The Unreal GLBs carry the bare albedo. Godot never shows that:
+  `KennyModel` multiplies it by `KENNY_SKIN_TINT` at runtime. Unreal reads the
+  textures as colour, so Kenny arrived pale, and a filmic tonemap turned him
+  pink-white.
+- **Fix** (`tools/unreal/characters/kenny/refine_kenny.py`):
+  - `SKIN_GRADE` (linear 1.20/0.67/0.52) is baked into the torso and arm
+    atlases, and the head follows it at the neck.
+  - The paler band from the forehead to the hairline is evened to the
+    mid-face.
+  - An 18 mm root fade now runs under the hairline, so the cap's sawtooth edge
+    no longer sits on bare skin.
+- **Measured** with the new `review_kenny.py`, using grey-card exposure under
+  the existing review lights. The rendered face goes from G/R 0.78, B/R 0.69
+  to 0.68/0.60. The cheeks are 0.64/0.53 against the portrait's 0.65/0.53.
+  Sheet: `tools/unreal/characters/kenny/likeness_review_skin.jpg`.
+- **Unchanged.** Geometry, the bind, weights, eyes and the groom, which is
+  byte-identical. Triangles are still 111,731.
+- **Mac.** Keep the Unreal skin tint at white, or the grade doubles.
+- **Open:**
+  - The iris is grey (renders grey-blue, like the portrait), although
+    Codex's notes called it brown. The owner's call.
+  - One head tangent value varies by 1e-4 between rebuilds. This predates
+    the pass and comes from Blender's threaded tangent pass.
+  - The portrait's fringe over the forehead and its wet ringlets are groom
+    work, not attempted here.
+  - The Unreal import and the M1 check need the Mac.
