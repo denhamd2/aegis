@@ -107,6 +107,18 @@
       ]
     }
   },
+  "irises": {
+    "iris_median_srgb_before": [
+      0.28630000352859497,
+      0.17649999260902405,
+      0.10980000346899033
+    ],
+    "iris_median_srgb_after": [
+      0.2258,
+      0.2364,
+      0.2465
+    ]
+  },
   "triangles": {
     "Body": 74213,
     "CurlCap": 1402,
@@ -115,7 +127,7 @@
     "CurlUndercoat": 2112
   },
   "assets": {
-    "kenny_body_unreal.glb": "0b75bbc81d63862e5e40c7120d916e5278291acb0a7999d2cbd7f39e3b690cfe",
+    "kenny_body_unreal.glb": "d35f6819a0c7f94af6459863a41b474bd13adaee3c36f73553cfee33d5d69f2b",
     "kenny_groom_unreal.glb": "16a6f873405adf70e41b9361bb5ebd01575e1a3a647e159b82db60625bba43c9"
   }
 }

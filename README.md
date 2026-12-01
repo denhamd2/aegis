@@ -12667,9 +12667,14 @@ with a new studio portrait (`gauntlet/refs/characters/kenny_portrait_2026_12_01.
     that nothing enters it), narrower nostril wings, brows re-sampled 4 mm
     lower and warmed, a lid crease shadow, and a brown under-eye crescent in
     place of a red rim.
-  - Not matched: his blue-grey irises (Kenny stays brown, the owner's earlier
-    call), wet catchlights and lash line (native materials in Unreal), and
-    single-photo depth.
+  - Not matched: wet catchlights and lash line (native materials in Unreal),
+    and single-photo depth.
+- **Irises now blue-grey** (the owner: "Yep" to matching the portrait).
+  Corrected by the portrait's neutral backdrop, his irises are a cool,
+  near-neutral grey with a darker limbal ring. `blue_grey_irises` recolours
+  the eye map's iris band over its own luminance, so the fibres and pupil
+  stay. The iris median goes from sRGB (73, 45, 28) to (58, 60, 63). This is
+  the Unreal asset only; Godot's Kenny keeps its own eye maps.
 - **Correction.** The irises are brown, as Codex's notes say. An earlier note
   in this pass called them grey from a thumbnail; they render brown up close.
 - **Open:**

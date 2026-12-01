@@ -71,6 +71,15 @@ UNDER_EYE_GRADE = np.array([0.72, 0.95, 1.06])
 # The upper-lid crease: in the portrait a soft shadow line about 4 mm above
 # the lashes gives his hooded look; ours was a smooth lid.
 CREASE_GRADE = np.array([0.74, 0.70, 0.68])
+# His irises in the 1 Dec portrait are blue-grey (the owner: switch them).
+# Corrected by the portrait's backdrop, a neutral grey shot at B/R 0.91, the
+# inner iris is near neutral with a cool cast, darkening to the limbus. A
+# linear chroma (normalised to unit luminance) and level over the old brown
+# iris's own luminance, which keeps its fibres, crypts and limbal ring.
+IRIS_CHROMA = np.array([0.86, 0.94, 1.02])
+IRIS_LEVEL = 1.35
+# The portrait's darker grey limbal ring, as a fraction taken off at the rim.
+LIMBAL_DARKEN = 0.45
 # Kenny's dark-blond roots, linear: the bed under the hairline and its fade.
 ROOT_COLOUR = np.array([0.034, 0.022, 0.014])
 
@@ -307,6 +316,31 @@ def register_portrait(kenny, portrait_path, colour, torso_colour):
         colour[rows, cols] = colour[rows, cols] * (1 - delta[:, None]) + observed * delta[:, None]
         coverage[rows, cols] = np.maximum(coverage[rows, cols], .92 * blend)
     return int(np.count_nonzero(coverage > .50))
+
+
+def blue_grey_irises(kenny, output):
+    """Recolour the iris band of the shared eye map from brown to blue-grey."""
+    material = bpy.data.materials[kenny.EYE]
+    image = next(node.image for node in material.node_tree.nodes if node.type == "TEX_IMAGE")
+    before = unpack(image)
+    h, w = before.shape[:2]
+    ys, xs = np.mgrid[0:h, 0:w]
+    # One eyeball map centred in the square: pupil to 24/512, iris to 92/512.
+    radius = np.hypot(xs - (w - 1) / 2, ys - (h - 1) / 2) / (w / 512)
+    iris = kenny.smooth((radius - 21) / 5) * (1 - kenny.smooth((radius - 90) / 6))
+    colour = linear(before)
+    band = (radius > 30) & (radius < 80)
+    old = np.median(colour[band], axis=0)
+    if not old[2] < 0.5 * old[0]:
+        raise ValueError("expected the brown iris at the centre of the eye map")
+    luma = colour @ np.array([0.2126, 0.7152, 0.0722])
+    chroma = IRIS_CHROMA / (IRIS_CHROMA @ np.array([0.2126, 0.7152, 0.0722]))
+    limbus = 1 - LIMBAL_DARKEN * kenny.smooth((radius - 66) / 20)
+    blue = np.clip((luma * IRIS_LEVEL * limbus)[..., None] * chroma, 0, 1)
+    colour = colour + iris[..., None] * (blue - colour)
+    kenny.material_image(material, pack("Kenny_Eye_BlueGrey", srgb(colour), output))
+    after = np.median(srgb(colour)[band], axis=0)
+    return {"iris_median_srgb_before": srgb(old).round(4).tolist(), "iris_median_srgb_after": after.round(4).tolist()}
 
 
 def grade_body_skin(kenny, output):
@@ -750,6 +784,7 @@ def refine(source, portrait, output, kenny, groom):
     hair_weights = {name: weights(bpy.data.objects[name]) for name in kenny.HAIR}
     report = {"sculpt": fit_body(kenny), "body_grade": grade_body_skin(kenny, output)}
     report["skin"] = fit_skin(kenny, portrait, output)
+    report["irises"] = blue_grey_irises(kenny, output)
     shape_guides(kenny, groom)
     kenny.AUDIT_OVERRIDE = str(output)
     groom.build(kenny)
