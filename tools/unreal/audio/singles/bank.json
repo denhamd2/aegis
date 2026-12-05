@@ -1,0 +1,1475 @@
+{
+  "batch": "standard_singles",
+  "sample_rate_hz": 48000,
+  "source_revision": "76d5b550843b09487bb2f0a65013664729c79b5e",
+  "groups": {
+    "CrowdBeds": [
+      2,
+      "PREVENT_NEW"
+    ],
+    "CrowdEvents": [
+      3,
+      "STOP_OLDEST"
+    ],
+    "Foley": [
+      6,
+      "STOP_QUIETEST"
+    ],
+    "Impact": [
+      6,
+      "STOP_QUIETEST"
+    ],
+    "Officials": [
+      3,
+      "PREVENT_NEW"
+    ]
+  },
+  "events": {
+    "crowd.lower_bowl": {
+      "group": "CrowdBeds",
+      "starting_gain_db": 0,
+      "trigger": "Start once at match ambience start"
+    },
+    "crowd.upper_bowl": {
+      "group": "CrowdBeds",
+      "starting_gain_db": -3,
+      "trigger": "Start once with lower bowl; fade by match intensity"
+    },
+    "crowd.anticipation": {
+      "group": "CrowdEvents",
+      "starting_gain_db": -6,
+      "trigger": "Begin once during a live near-fall setup; cancel on escape"
+    },
+    "crowd.gasp": {
+      "group": "CrowdEvents",
+      "starting_gain_db": -3,
+      "trigger": "A surprising confirmed contact or escape"
+    },
+    "crowd.cheer": {
+      "group": "CrowdEvents",
+      "starting_gain_db": -2,
+      "trigger": "Confirmed positive reaction"
+    },
+    "crowd.boo": {
+      "group": "CrowdEvents",
+      "starting_gain_db": -4,
+      "trigger": "Confirmed negative reaction"
+    },
+    "crowd.near_fall": {
+      "group": "CrowdEvents",
+      "starting_gain_db": 0,
+      "trigger": "Confirmed kickout after two"
+    },
+    "crowd.finish": {
+      "group": "CrowdEvents",
+      "starting_gain_db": 0,
+      "trigger": "Confirmed match result"
+    },
+    "ring.step.canvas": {
+      "group": "Foley",
+      "starting_gain_db": -7,
+      "trigger": "Foot plant on canvas"
+    },
+    "ring.step.apron": {
+      "group": "Foley",
+      "starting_gain_db": -6,
+      "trigger": "Foot plant on apron"
+    },
+    "ring.grip": {
+      "group": "Foley",
+      "starting_gain_db": -7,
+      "trigger": "Grip closes or gear shifts at an authored beat"
+    },
+    "ring.rope.load": {
+      "group": "Foley",
+      "starting_gain_db": -4,
+      "trigger": "Rope absorbs weight"
+    },
+    "ring.rope.release": {
+      "group": "Foley",
+      "starting_gain_db": -4,
+      "trigger": "Committed return off the rope"
+    },
+    "ring.hit.chop": {
+      "group": "Impact",
+      "starting_gain_db": 0,
+      "trigger": "Confirmed open-hand strike"
+    },
+    "ring.hit.forearm": {
+      "group": "Impact",
+      "starting_gain_db": 0,
+      "trigger": "Confirmed forearm contact"
+    },
+    "ring.hit.punch": {
+      "group": "Impact",
+      "starting_gain_db": 0,
+      "trigger": "Confirmed fist contact"
+    },
+    "ring.hit.boot": {
+      "group": "Impact",
+      "starting_gain_db": 0,
+      "trigger": "Confirmed boot contact"
+    },
+    "ring.hit.knee": {
+      "group": "Impact",
+      "starting_gain_db": 0,
+      "trigger": "Confirmed knee contact"
+    },
+    "ring.land.canvas": {
+      "group": "Impact",
+      "starting_gain_db": 0,
+      "trigger": "Confirmed landing on canvas, once per physical contact"
+    },
+    "official.count": {
+      "group": "Officials",
+      "starting_gain_db": 0,
+      "trigger": "Authoritative count contact"
+    },
+    "official.bell.open": {
+      "group": "Officials",
+      "starting_gain_db": 0,
+      "trigger": "Opening bell event"
+    },
+    "official.bell.close": {
+      "group": "Officials",
+      "starting_gain_db": 0,
+      "trigger": "Finish bell event"
+    }
+  },
+  "sources": {
+    "legacy/crowd_bed.ogg": {
+      "sha256": "5d00b885ab4e50f97afbe3de9c124e29370ac2462b20e520db35b2a628bb2361",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "external/crowd.mp3": {
+      "sha256": "f0c1311d64b791e8e8ea84094e204fea4f47dbdb0cb01e9c816679927d017e64",
+      "creator": "ken788",
+      "page": "https://freesound.org/people/ken788/sounds/386762/",
+      "license": "CC0"
+    },
+    "legacy/crowd_swell.ogg": {
+      "sha256": "854f48d4419649c4f94d709b8f48a638877723ca2368b7d28dd46674c79a82bb",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/crowd_ooh_0.ogg": {
+      "sha256": "6f2cdee8864837820782584a108b890b078056d7708a36dd00cb7009ae9ccc33",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/crowd_ooh_1.ogg": {
+      "sha256": "7fc76b86c5acb74bfbca7226d8bae67520621311ec4d64072c4e27b5ff7af75d",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/crowd_ooh_2.ogg": {
+      "sha256": "18fa44eef20961ef7abe47cbb3c4c624dbea8c9779916a245e15a23577a0a7a3",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/crowd_ooh_3.ogg": {
+      "sha256": "65195218a46b2e8f41ab7b5631c160810af85a94e0f84d64bcc1edc943577073",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/crowd_pop_0.ogg": {
+      "sha256": "63bfcf0e822c6d84a630f9965e5cb45276697395db897800b52bb600859b29f5",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/crowd_pop_2.ogg": {
+      "sha256": "6219cbe3fd28b11a74fef85a95533e0d039e40379190f234aa7c1563417f47a4",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/crowd_boo.ogg": {
+      "sha256": "948e2b3365eef9c2de4cf75ca28ff791fadfc04a845c1d20dc086d89814b62b2",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/crowd_pop_1.ogg": {
+      "sha256": "7e655c28947261bfcd2af108b5480a93bfd9ab4638a5a2b31f739776e6299b6f",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/crowd_pop_3.ogg": {
+      "sha256": "b2172b2c12bf4633d6e5108722f3754b628f11ac2d17335670cecba68c311107",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/crowd_finish.ogg": {
+      "sha256": "ebdda4cc62cd7a954be78fb71e4afe5ba038db30bf902e92b7f3d374c30a6c2d",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "external/steps.wav": {
+      "sha256": "6eb1d02a41ab76a53a883c2ac4497bafd0b8bfc8e66a4615d373818c7adf5127",
+      "creator": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/steps-on-a-wooden-floor-1-s1515.html",
+      "license": "CC0"
+    },
+    "external/canvas.wav": {
+      "sha256": "90ee960a18cc96ca29bc97ad9ca724fd81cb13189e3483e8b587a0a8e82ef8a9",
+      "creator": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/canvas-bag-on-floor-s0576.html",
+      "license": "CC0"
+    },
+    "external/cloth.wav": {
+      "sha256": "83083dc075bac4a17955604f096dd07db40a048cd3ea1ab0aebdd84e93d17ef6",
+      "creator": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/manteau-synthetique-frotte-s1104.html",
+      "license": "CC0"
+    },
+    "legacy/hit_chop_0.ogg": {
+      "sha256": "28a5619a98f011cecb146ac39f5fd3372d87199e51154d5fe0c452975a6a75c5",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/hit_chop_1.ogg": {
+      "sha256": "a5e208bd6b0ddcb60a54a63b9e5d7d153c332c70cd455d3ce15fbb9f18184b17",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/hit_chop_2.ogg": {
+      "sha256": "ca820fe7d2ad865143fb965a51b7dc9fa0048306846d039b379521498e737784",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/hit_forearm_0.ogg": {
+      "sha256": "302fe7854a7e31c4b798413d9f7c24d05e746640dbf9e6ed24062b0ee2b0666c",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/hit_forearm_1.ogg": {
+      "sha256": "3c0d29652f4537e50669f1e6a698dca1d848eb092501e33e8a64d1f272412cc5",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/hit_forearm_2.ogg": {
+      "sha256": "4112c2af1edb6f70c32cd49c69d75a14646760acc1f29ff1ac1ac30c9f40fb4b",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/hit_punch_0.ogg": {
+      "sha256": "cbbc3bfc430dc2ec3c0af0149967bba3ae1862c7a89ebc75d65af20a73c43c98",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/hit_punch_1.ogg": {
+      "sha256": "f3cdb250614d07661fbbb9f74e8137f30f6c0f01ac96214465aef61c5942968d",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/hit_punch_2.ogg": {
+      "sha256": "bd7caf1f43654a265253776ea5781efb5399d7e5cdbfb59574937cc097ce71e7",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/hit_punch_3.ogg": {
+      "sha256": "f8db7cefa45c295a67d652f93e8192ae8012a94ccc72ce1e54d50c9bb9a1e2fb",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/hit_punch_4.ogg": {
+      "sha256": "7d4eb22f7de4c9c1d23b10b5d3a1f52eb39bf48f2091ec64cacc5660505a7488",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/hit_punch_5.ogg": {
+      "sha256": "3493ddc5f8f59de87a19d7dd1596ecd0f3428e4c8470a51b71b75e664d345e99",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/hit_kick_0.ogg": {
+      "sha256": "b566aa56fc86e63121136fb2c235e1d36c2336f1736f5054b5f855e1f56284ee",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/hit_kick_1.ogg": {
+      "sha256": "be3a2f950ab3fd693d9d8fcf259bde01755e9b6f536a3f966abde405cf3d8161",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/hit_kick_2.ogg": {
+      "sha256": "1ac575cd7d14f4fb26f963452e773fb5055d6dc5c1a8df28aa6b70aa908ecbc1",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/bump_0.ogg": {
+      "sha256": "195176a3109c2518e99aa89e09e455eac46583d6b3a9c873dc24213452c26f4c",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/bump_1.ogg": {
+      "sha256": "f1b2f20082cb7ec8fdcea3e0a90f7c1612cea5cd615e882b6a120fedf5f79aa5",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/bump_2.ogg": {
+      "sha256": "14287284aebcc17a54e2f813bb6d87804bc9a2c06c4a3a9f4bb939c22c82b988",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/bump_3.ogg": {
+      "sha256": "dff3b2e99670c931857423c17147e954be2de62f9934993c58d45034a622e92d",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/bump_4.ogg": {
+      "sha256": "07d273c05c18707905baf4b85c1b6a63f779c4b888b0b95f2b6a31df0a0ecc5a",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/bump_5.ogg": {
+      "sha256": "23ad71a48efcecdaa905121849d1f0ccafe93e5c852c93cf9fafbe273c537e20",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/bump_12.ogg": {
+      "sha256": "642df4c386438eb983ded4c718fdf20387930a581a0dd2fb8b4fea973aa2db03",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/bump_13.ogg": {
+      "sha256": "3dca3a48420ca03e582794413c550c2928861023ad2868565663ea8e9fabc1c1",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/count_slap_0.ogg": {
+      "sha256": "8cd8396be49efae6a95955ee8bf98155c9886c203493c5cb9da8951fffc7df19",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/count_slap_1.ogg": {
+      "sha256": "227cf2cd75726fabec79a2b0a254313a66a4dbd9e8b92c299c049af35325e270",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/count_slap_2.ogg": {
+      "sha256": "d4f9787f16cd9ae9ff8b35990f41db80428d86f66491557152d4a2c49a52dd1e",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/bell_start.ogg": {
+      "sha256": "0d65177964b1a6ffc2bce00d1cc3f79d437bd4b13b3d86cf0c54b58d478b0e39",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    },
+    "legacy/bell_end.ogg": {
+      "sha256": "0eb7831a32e42aec607b67d28b3a56551ed847b048224b226f4b5161df58481c",
+      "creator": "See Aegis credits for the original contributors",
+      "page": "https://github.com/denhamd2/aegis/blob/76d5b550843b09487bb2f0a65013664729c79b5e/game/assets/audio/CREDITS.md",
+      "license": "CC0"
+    }
+  },
+  "assets": [
+    {
+      "event": "crowd.lower_bowl",
+      "file": "waves/SW_crowd_lower_bowl_01.wav",
+      "sha256": "b13a502f6c3ec8f14c187d624472145750d74ed951c83ebc514278f1a1b8d124",
+      "seconds": 53.0,
+      "channels": 2,
+      "loop": true,
+      "edit": "Preserve established seam; set bed level",
+      "takes": [
+        {
+          "source": "legacy/crowd_bed.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "anull"
+        }
+      ]
+    },
+    {
+      "event": "crowd.upper_bowl",
+      "file": "waves/SW_crowd_upper_bowl_01.wav",
+      "sha256": "030a6dcdc2030e802aa307f6e70f561754ff916fbc62ae706ace0066f89caafd",
+      "seconds": 36.0,
+      "channels": 2,
+      "loop": true,
+      "edit": "Distant-bowl EQ; two-second loop seam; low bed level",
+      "takes": [
+        {
+          "source": "external/crowd.mp3",
+          "start_seconds": 20,
+          "duration_seconds": 38,
+          "filter": "highpass=f=105,lowpass=f=3700"
+        }
+      ]
+    },
+    {
+      "event": "crowd.anticipation",
+      "file": "waves/SW_crowd_anticipation_01.wav",
+      "sha256": "e5b28a1b5832ed88f5de8eb15e42f4c1104675e029621a5adedfd1ea8bc8e3ea",
+      "seconds": 3.8,
+      "channels": 2,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "legacy/crowd_swell.ogg",
+          "start_seconds": 0,
+          "duration_seconds": 3.8,
+          "filter": "anull"
+        }
+      ]
+    },
+    {
+      "event": "crowd.gasp",
+      "file": "waves/SW_crowd_gasp_01.wav",
+      "sha256": "6bc1229a2d2d1d662ce2e8a34b9346e819a9782271859b37d604301867483eaa",
+      "seconds": 1.39,
+      "channels": 2,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "legacy/crowd_ooh_0.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "anull"
+        }
+      ]
+    },
+    {
+      "event": "crowd.gasp",
+      "file": "waves/SW_crowd_gasp_02.wav",
+      "sha256": "4a1334fdfb70f396ec3dbb3fc77104f4d6254be508e8c6bab515db1393ee62b8",
+      "seconds": 1.81,
+      "channels": 2,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "legacy/crowd_ooh_1.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "anull"
+        }
+      ]
+    },
+    {
+      "event": "crowd.gasp",
+      "file": "waves/SW_crowd_gasp_03.wav",
+      "sha256": "bf9545fb2997e44531197c52d5ff851a34d5a91069541ce89bb8c5d7caab1e05",
+      "seconds": 1.49,
+      "channels": 2,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "legacy/crowd_ooh_2.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "anull"
+        }
+      ]
+    },
+    {
+      "event": "crowd.gasp",
+      "file": "waves/SW_crowd_gasp_04.wav",
+      "sha256": "1970e7855afde560bf6e9ccb3e4e34b3f86ad7a93be323298014518e13e89f33",
+      "seconds": 1.35,
+      "channels": 2,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "legacy/crowd_ooh_3.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "anull"
+        }
+      ]
+    },
+    {
+      "event": "crowd.cheer",
+      "file": "waves/SW_crowd_cheer_01.wav",
+      "sha256": "1044f0f7e40b579e3b03d3d17b598195a58272b34c3d01b6499f536aad76ff39",
+      "seconds": 5.176833333333334,
+      "channels": 2,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "legacy/crowd_pop_0.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "anull"
+        }
+      ]
+    },
+    {
+      "event": "crowd.cheer",
+      "file": "waves/SW_crowd_cheer_02.wav",
+      "sha256": "5023b693c4951f176d42403f24332d806032b5fd8d9fb6c49d9f6c32f1ed76e8",
+      "seconds": 5.411520833333333,
+      "channels": 2,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "legacy/crowd_pop_2.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "anull"
+        }
+      ]
+    },
+    {
+      "event": "crowd.boo",
+      "file": "waves/SW_crowd_boo_01.wav",
+      "sha256": "7fa665affd10fa896556cf64c278bcd2bf21ae78bca4fedd5170fbda0d7f8ca8",
+      "seconds": 3.2,
+      "channels": 2,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "legacy/crowd_boo.ogg",
+          "start_seconds": 0,
+          "duration_seconds": 3.2,
+          "filter": "anull"
+        }
+      ]
+    },
+    {
+      "event": "crowd.near_fall",
+      "file": "waves/SW_crowd_near_fall_01.wav",
+      "sha256": "229135e53811754cebd4f98a10bb6c103ec860eb5e7378c02565ee184dd5f58d",
+      "seconds": 5.8058125,
+      "channels": 2,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "legacy/crowd_pop_1.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "anull"
+        }
+      ]
+    },
+    {
+      "event": "crowd.near_fall",
+      "file": "waves/SW_crowd_near_fall_02.wav",
+      "sha256": "1e9767d9a515f2e6cadeec2d9b9700a1d407f72b119e9a4752423e10f0da0376",
+      "seconds": 7.39775,
+      "channels": 2,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "legacy/crowd_pop_3.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "anull"
+        }
+      ]
+    },
+    {
+      "event": "crowd.finish",
+      "file": "waves/SW_crowd_finish_01.wav",
+      "sha256": "7106931e8d9263c3720d002395264fc2ec24a8a9417ff21b3602cd837450c953",
+      "seconds": 11.129604166666667,
+      "channels": 2,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "legacy/crowd_finish.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "anull"
+        }
+      ]
+    },
+    {
+      "event": "ring.step.canvas",
+      "file": "waves/SW_ring_step_canvas_01.wav",
+      "sha256": "51c12826dfe3defdb9a53f31a8428bddf6ecfaf3cd2757cadfbc2a08baf50b73",
+      "seconds": 0.235,
+      "channels": 1,
+      "loop": false,
+      "edit": "Layer wood deck and canvas onsets; fade tail",
+      "takes": [
+        {
+          "source": "external/steps.wav",
+          "start_seconds": 4.86,
+          "duration_seconds": 0.235,
+          "filter": "highpass=f=85,lowpass=f=3500"
+        },
+        {
+          "source": "external/canvas.wav",
+          "start_seconds": 0.05,
+          "duration_seconds": 0.235,
+          "filter": "highpass=f=170,lowpass=f=6200"
+        }
+      ]
+    },
+    {
+      "event": "ring.step.apron",
+      "file": "waves/SW_ring_step_apron_01.wav",
+      "sha256": "e1eacb9fe14ede293374ddee56090ef06d939c567a71d02dd56a74be77266b3f",
+      "seconds": 0.235,
+      "channels": 1,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "external/steps.wav",
+          "start_seconds": 4.86,
+          "duration_seconds": 0.235,
+          "filter": "highpass=f=85,lowpass=f=3500"
+        }
+      ]
+    },
+    {
+      "event": "ring.step.canvas",
+      "file": "waves/SW_ring_step_canvas_02.wav",
+      "sha256": "912d71e84c47129c596aa47ce4b5542afa3ad9000400040cbfd25102dbabbbd4",
+      "seconds": 0.235,
+      "channels": 1,
+      "loop": false,
+      "edit": "Layer wood deck and canvas onsets; fade tail",
+      "takes": [
+        {
+          "source": "external/steps.wav",
+          "start_seconds": 5.74,
+          "duration_seconds": 0.235,
+          "filter": "highpass=f=85,lowpass=f=3500"
+        },
+        {
+          "source": "external/canvas.wav",
+          "start_seconds": 0.9,
+          "duration_seconds": 0.235,
+          "filter": "highpass=f=170,lowpass=f=6200"
+        }
+      ]
+    },
+    {
+      "event": "ring.step.canvas",
+      "file": "waves/SW_ring_step_canvas_03.wav",
+      "sha256": "da46fcd5113a2834e12101e18870c3887a40bbb63665c6c0523fc9e4b793b0f6",
+      "seconds": 0.235,
+      "channels": 1,
+      "loop": false,
+      "edit": "Layer wood deck and canvas onsets; fade tail",
+      "takes": [
+        {
+          "source": "external/steps.wav",
+          "start_seconds": 11.59,
+          "duration_seconds": 0.235,
+          "filter": "highpass=f=85,lowpass=f=3500"
+        },
+        {
+          "source": "external/canvas.wav",
+          "start_seconds": 1.73,
+          "duration_seconds": 0.235,
+          "filter": "highpass=f=170,lowpass=f=6200"
+        }
+      ]
+    },
+    {
+      "event": "ring.step.apron",
+      "file": "waves/SW_ring_step_apron_02.wav",
+      "sha256": "15b1a7e07b5e382621799ea55cddfaec25e91474f70e5f99205cde052f023233",
+      "seconds": 0.235,
+      "channels": 1,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "external/steps.wav",
+          "start_seconds": 11.59,
+          "duration_seconds": 0.235,
+          "filter": "highpass=f=85,lowpass=f=3500"
+        }
+      ]
+    },
+    {
+      "event": "ring.step.canvas",
+      "file": "waves/SW_ring_step_canvas_04.wav",
+      "sha256": "113cd2cedf6e80a1635df49412a73b6681910b33d2a42e60626079463b230dc0",
+      "seconds": 0.235,
+      "channels": 1,
+      "loop": false,
+      "edit": "Layer wood deck and canvas onsets; fade tail",
+      "takes": [
+        {
+          "source": "external/steps.wav",
+          "start_seconds": 15.05,
+          "duration_seconds": 0.235,
+          "filter": "highpass=f=85,lowpass=f=3500"
+        },
+        {
+          "source": "external/canvas.wav",
+          "start_seconds": 2.51,
+          "duration_seconds": 0.235,
+          "filter": "highpass=f=170,lowpass=f=6200"
+        }
+      ]
+    },
+    {
+      "event": "ring.step.canvas",
+      "file": "waves/SW_ring_step_canvas_05.wav",
+      "sha256": "c62d6bea4449c27d48c2473acbb5995c70f29fa73ae1082f17dd6d9b459bf838",
+      "seconds": 0.235,
+      "channels": 1,
+      "loop": false,
+      "edit": "Layer wood deck and canvas onsets; fade tail",
+      "takes": [
+        {
+          "source": "external/steps.wav",
+          "start_seconds": 21.49,
+          "duration_seconds": 0.235,
+          "filter": "highpass=f=85,lowpass=f=3500"
+        },
+        {
+          "source": "external/canvas.wav",
+          "start_seconds": 3.34,
+          "duration_seconds": 0.235,
+          "filter": "highpass=f=170,lowpass=f=6200"
+        }
+      ]
+    },
+    {
+      "event": "ring.step.apron",
+      "file": "waves/SW_ring_step_apron_03.wav",
+      "sha256": "ea8b21ebe6fd085b770299afb28b46e29ed4ca50e070e540b46f8210f66c0832",
+      "seconds": 0.235,
+      "channels": 1,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "external/steps.wav",
+          "start_seconds": 21.49,
+          "duration_seconds": 0.235,
+          "filter": "highpass=f=85,lowpass=f=3500"
+        }
+      ]
+    },
+    {
+      "event": "ring.step.canvas",
+      "file": "waves/SW_ring_step_canvas_06.wav",
+      "sha256": "3d261afaed831b3fc4452bbade6fb7e33325b77e404623388a4dbffb61acfb68",
+      "seconds": 0.235,
+      "channels": 1,
+      "loop": false,
+      "edit": "Layer wood deck and canvas onsets; fade tail",
+      "takes": [
+        {
+          "source": "external/steps.wav",
+          "start_seconds": 24.43,
+          "duration_seconds": 0.235,
+          "filter": "highpass=f=85,lowpass=f=3500"
+        },
+        {
+          "source": "external/canvas.wav",
+          "start_seconds": 4.22,
+          "duration_seconds": 0.235,
+          "filter": "highpass=f=170,lowpass=f=6200"
+        }
+      ]
+    },
+    {
+      "event": "ring.step.apron",
+      "file": "waves/SW_ring_step_apron_04.wav",
+      "sha256": "6bb21f0b3017ba705ed66bead1777e8fcb4048cec9aa0f086a308951d144be2c",
+      "seconds": 0.235,
+      "channels": 1,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "external/steps.wav",
+          "start_seconds": 24.43,
+          "duration_seconds": 0.235,
+          "filter": "highpass=f=85,lowpass=f=3500"
+        }
+      ]
+    },
+    {
+      "event": "ring.grip",
+      "file": "waves/SW_ring_grip_01.wav",
+      "sha256": "d3a91d0dee8d11037b7b0290dad92b776c79cf5f09b813c341c3bcbd8a7abe28",
+      "seconds": 0.38,
+      "channels": 1,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "external/cloth.wav",
+          "start_seconds": 0.36,
+          "duration_seconds": 0.38,
+          "filter": "highpass=f=160"
+        }
+      ]
+    },
+    {
+      "event": "ring.grip",
+      "file": "waves/SW_ring_grip_02.wav",
+      "sha256": "0d5fa66b90423cb85013b48cbfd5e16323692a63fd123e543cd79cf518721351",
+      "seconds": 0.38,
+      "channels": 1,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "external/cloth.wav",
+          "start_seconds": 1.42,
+          "duration_seconds": 0.38,
+          "filter": "highpass=f=160"
+        }
+      ]
+    },
+    {
+      "event": "ring.grip",
+      "file": "waves/SW_ring_grip_03.wav",
+      "sha256": "bab5d092e44ff3a4e7274e58f58b235e34f912257b37aa80c7854088663c0000",
+      "seconds": 0.38,
+      "channels": 1,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "external/cloth.wav",
+          "start_seconds": 3.46,
+          "duration_seconds": 0.38,
+          "filter": "highpass=f=160"
+        }
+      ]
+    },
+    {
+      "event": "ring.grip",
+      "file": "waves/SW_ring_grip_04.wav",
+      "sha256": "8336191098a341716cdce9654d1745a5a1539b542ead05f92f3950325ed51100",
+      "seconds": 0.38,
+      "channels": 1,
+      "loop": false,
+      "edit": "Trim, fade and peak-match",
+      "takes": [
+        {
+          "source": "external/cloth.wav",
+          "start_seconds": 4.5,
+          "duration_seconds": 0.38,
+          "filter": "highpass=f=160"
+        }
+      ]
+    },
+    {
+      "event": "ring.rope.load",
+      "file": "waves/SW_ring_rope_load_01.wav",
+      "sha256": "67634aa2b473414e67f39df8884ddc4a7b39939e07d97e97e9f95eecdf83a673",
+      "seconds": 0.4,
+      "channels": 1,
+      "loop": false,
+      "edit": "Cloth flex and filtered deck resonance; provisional rope Foley",
+      "takes": [
+        {
+          "source": "external/cloth.wav",
+          "start_seconds": 2.57,
+          "duration_seconds": 0.4,
+          "filter": "highpass=f=120,lowpass=f=3200"
+        },
+        {
+          "source": "external/steps.wav",
+          "start_seconds": 8.62,
+          "duration_seconds": 0.4,
+          "filter": "highpass=f=120,lowpass=f=2100"
+        }
+      ]
+    },
+    {
+      "event": "ring.rope.release",
+      "file": "waves/SW_ring_rope_release_01.wav",
+      "sha256": "c6b5d68700756f7323844663a6261aa7de7b6e41c5ba4c1ac60e16be54b47383",
+      "seconds": 0.4,
+      "channels": 1,
+      "loop": false,
+      "edit": "Cloth flex and filtered deck resonance; provisional rope Foley",
+      "takes": [
+        {
+          "source": "external/cloth.wav",
+          "start_seconds": 5.82,
+          "duration_seconds": 0.4,
+          "filter": "highpass=f=120,lowpass=f=3200"
+        },
+        {
+          "source": "external/steps.wav",
+          "start_seconds": 15.945,
+          "duration_seconds": 0.4,
+          "filter": "highpass=f=120,lowpass=f=2100"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.chop",
+      "file": "waves/SW_ring_hit_chop_01.wav",
+      "sha256": "53b447fdfbd57572b00dbecdf66c2fcfd8ed59af1bd80c1a007b740494c9cfd6",
+      "seconds": 0.27139583333333334,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_chop_0.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=11000"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.chop",
+      "file": "waves/SW_ring_hit_chop_02.wav",
+      "sha256": "e3ae68be4d51351af7f75da1850ab291d580453f99bcba3e09e02eb3bb364d73",
+      "seconds": 0.24710416666666668,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_chop_1.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=11000"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.chop",
+      "file": "waves/SW_ring_hit_chop_03.wav",
+      "sha256": "43278db247d28d8075da89231f29638bdcb5ccc1df6714a42e229ffa7fe9e43c",
+      "seconds": 0.27139583333333334,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_chop_2.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=11000"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.forearm",
+      "file": "waves/SW_ring_hit_forearm_01.wav",
+      "sha256": "b282b2f81bb523abe7a961f3365516c60782ba842e53d294f0b99c092eaa6ad4",
+      "seconds": 0.1583125,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_forearm_0.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=8500"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.forearm",
+      "file": "waves/SW_ring_hit_forearm_02.wav",
+      "sha256": "d7ad26947903834a9f51750df86f4fd18e45e00c0bffbdebef75c5a6d6ab1020",
+      "seconds": 0.15672916666666667,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_forearm_1.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=8500"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.forearm",
+      "file": "waves/SW_ring_hit_forearm_03.wav",
+      "sha256": "5112a1ffdfda8f6f9d2859764f90c6ea124f6f711a91c2786d472f5ce8b682e2",
+      "seconds": 0.15735416666666666,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_forearm_2.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=8500"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.punch",
+      "file": "waves/SW_ring_hit_punch_01.wav",
+      "sha256": "9705d67c4248bb1389f1d11cce3fd66c7b96aeac3f7e6bf5141b097199866665",
+      "seconds": 0.15289583333333334,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_punch_0.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=9000"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.punch",
+      "file": "waves/SW_ring_hit_punch_02.wav",
+      "sha256": "2f8857872052d8b9a05b9b12e9c9c71628fac6c4f4de832a80d7ef162c21eddc",
+      "seconds": 0.22654166666666667,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_punch_1.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=9000"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.punch",
+      "file": "waves/SW_ring_hit_punch_03.wav",
+      "sha256": "2eaf3c1cc843f1439c7cc2eff99303480d2b13ebdd745cb50b98fdc09ed495a4",
+      "seconds": 0.16320833333333334,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_punch_2.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=9000"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.punch",
+      "file": "waves/SW_ring_hit_punch_04.wav",
+      "sha256": "f283466741dbbedb9a9fe95871cc1ce40b31edbc48266c6ca5c0243ad6c01671",
+      "seconds": 0.12189583333333333,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_punch_3.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=9000"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.punch",
+      "file": "waves/SW_ring_hit_punch_05.wav",
+      "sha256": "0220a54c6057c5bba53f07b9a9473475da3987258ad8c88b9337a9721f5abe49",
+      "seconds": 0.12477083333333333,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_punch_4.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=9000"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.punch",
+      "file": "waves/SW_ring_hit_punch_06.wav",
+      "sha256": "50333108ee12700b83dcbd2b1a5434ed3da81f705732d8b68a19642b2524298e",
+      "seconds": 0.1585625,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_punch_5.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=9000"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.boot",
+      "file": "waves/SW_ring_hit_boot_01.wav",
+      "sha256": "09196a13ed774fea44feaec8259503a3f8ffa582d16a848af63126dafbdf63f0",
+      "seconds": 0.2735625,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_kick_0.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=10000"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.boot",
+      "file": "waves/SW_ring_hit_boot_02.wav",
+      "sha256": "f0764b99d205b27fff61542bea5112ad8132733f48997cae7b4313e3a884022d",
+      "seconds": 0.2711875,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_kick_1.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=10000"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.boot",
+      "file": "waves/SW_ring_hit_boot_03.wav",
+      "sha256": "c9cc9535a652c61aefeee291d59e9a348241b877baa4496d900d47ab558c8427",
+      "seconds": 0.14054166666666668,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_kick_2.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=10000"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.knee",
+      "file": "waves/SW_ring_hit_knee_01.wav",
+      "sha256": "36fa25d198957115f2f72aa2edada544305a2648bdff1ec0d14c01223673db01",
+      "seconds": 0.2735625,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_kick_0.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=4600"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.knee",
+      "file": "waves/SW_ring_hit_knee_02.wav",
+      "sha256": "9b46ee29756d7bdba2043c51776385d0d1f02887ff3f87736b802c0db357b27d",
+      "seconds": 0.2711875,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_kick_1.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=4600"
+        }
+      ]
+    },
+    {
+      "event": "ring.hit.knee",
+      "file": "waves/SW_ring_hit_knee_03.wav",
+      "sha256": "028fae98fb8c6b64b8df848d5ab4ca2cd3ab7f903865edefee25646bd2e03f96",
+      "seconds": 0.14054166666666668,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/hit_kick_2.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=4600"
+        }
+      ]
+    },
+    {
+      "event": "ring.land.canvas",
+      "file": "waves/SW_ring_land_canvas_01.wav",
+      "sha256": "cad5af3d1ffa2aedac592021d1e13d4f77fc5c6d20e8dff6be9db1077eb0ce0c",
+      "seconds": 0.42,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/bump_0.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=7300"
+        }
+      ]
+    },
+    {
+      "event": "ring.land.canvas",
+      "file": "waves/SW_ring_land_canvas_02.wav",
+      "sha256": "cd6611b1eeea6b3d19e13bc7d66ff850b13d502a37c58566ed338ede7f29e49b",
+      "seconds": 0.41733333333333333,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/bump_1.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=7300"
+        }
+      ]
+    },
+    {
+      "event": "ring.land.canvas",
+      "file": "waves/SW_ring_land_canvas_03.wav",
+      "sha256": "fa5266b23514b059711ed2b5e9b5f1de8516eb67d569b8f7b4b212374b7dfca7",
+      "seconds": 0.41733333333333333,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/bump_2.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=7300"
+        }
+      ]
+    },
+    {
+      "event": "ring.land.canvas",
+      "file": "waves/SW_ring_land_canvas_04.wav",
+      "sha256": "36f552f09ad3e0779d297221ee11bf0d6b2d14ded134d979b3c48a7fd3ce4f0b",
+      "seconds": 0.41733333333333333,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/bump_3.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=7300"
+        }
+      ]
+    },
+    {
+      "event": "ring.land.canvas",
+      "file": "waves/SW_ring_land_canvas_05.wav",
+      "sha256": "67ad37f497fae4b57fbb10f701d02edc151b7ef79ee7c295236f0978a86ca775",
+      "seconds": 0.41733333333333333,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/bump_4.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=7300"
+        }
+      ]
+    },
+    {
+      "event": "ring.land.canvas",
+      "file": "waves/SW_ring_land_canvas_06.wav",
+      "sha256": "0a17329f764db91c32b1c4db49e30f4d29fe88a73848cc119c2f97039289c1a5",
+      "seconds": 0.41733333333333333,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/bump_5.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=7300"
+        }
+      ]
+    },
+    {
+      "event": "ring.land.canvas",
+      "file": "waves/SW_ring_land_canvas_07.wav",
+      "sha256": "0ef23bb6a995aa38cb9497f3652f2231fd30913c08f92dde46ba91c95b31307e",
+      "seconds": 0.41733333333333333,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/bump_12.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=7300"
+        }
+      ]
+    },
+    {
+      "event": "ring.land.canvas",
+      "file": "waves/SW_ring_land_canvas_08.wav",
+      "sha256": "21584b945da2a0c82cf7bee8b742e226ce3e0d5722ed6a73630b67521d501c51",
+      "seconds": 0.41733333333333333,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/bump_13.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=7300"
+        }
+      ]
+    },
+    {
+      "event": "official.count",
+      "file": "waves/SW_official_count_01.wav",
+      "sha256": "97c980d83a55fb4d6f4d3cccaf41a6fa52b52ed73811b2d9579d19f26aed17ad",
+      "seconds": 0.25635416666666666,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/count_slap_0.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=11000"
+        }
+      ]
+    },
+    {
+      "event": "official.count",
+      "file": "waves/SW_official_count_02.wav",
+      "sha256": "839cc95b77cd8c48726ccce41c9f9cb018d2dc9b31d2fb97c725c511c337e021",
+      "seconds": 0.26429166666666665,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/count_slap_1.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=11000"
+        }
+      ]
+    },
+    {
+      "event": "official.count",
+      "file": "waves/SW_official_count_03.wav",
+      "sha256": "28787d8da885d5c66fcc3b2399cbc1e6a1018e56c2aa7c3462e99d8ec84c10ae",
+      "seconds": 0.26439583333333333,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/count_slap_2.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=11000"
+        }
+      ]
+    },
+    {
+      "event": "official.bell.open",
+      "file": "waves/SW_official_bell_open_01.wav",
+      "sha256": "6b813df48191e75c2fb7f7338ff1bfd25ce192bcdac98102b8efbd06419ebd33",
+      "seconds": 4.34,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/bell_start.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=14000"
+        }
+      ]
+    },
+    {
+      "event": "official.bell.close",
+      "file": "waves/SW_official_bell_close_01.wav",
+      "sha256": "269599497be613354b9fbfb8faf49ee5f45b4258700950e8442432a7d5bcb038",
+      "seconds": 5.67,
+      "channels": 1,
+      "loop": false,
+      "edit": "Frequency-shape and peak-match existing credited take",
+      "takes": [
+        {
+          "source": "legacy/bell_end.ogg",
+          "start_seconds": 0,
+          "duration_seconds": null,
+          "filter": "highpass=f=38,lowpass=f=14000"
+        }
+      ]
+    }
+  ]
+}

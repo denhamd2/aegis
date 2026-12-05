@@ -1,0 +1,186 @@
+asset,family,category,seconds,codec,channels,sample_rate_hz,decoded_peak_dbfs,mean_dbfs,file_bytes
+announcer/cody.ogg,cody,announcer,10.3,vorbis,1,44100,-1.1,-13.7,118172
+announcer/intro.ogg,intro,announcer,11.1,vorbis,1,44100,-1.2,-13.6,128874
+announcer/kenny.ogg,kenny,announcer,22.7,vorbis,1,44100,-1.1,-13.8,253859
+announcer/roman.ogg,roman,announcer,19.6,vorbis,1,44100,-1.0,-13.4,224901
+bell_ding.ogg,bell_ding,match/menu SFX,8.5,vorbis,1,44100,-1.3,-25.1,93591
+bell_end.ogg,bell_end,match/menu SFX,5.67,vorbis,1,44100,-1.9,-16.7,55348
+bell_start.ogg,bell_start,match/menu SFX,4.34,vorbis,1,44100,-2.1,-19.6,43301
+bump_0.ogg,bump,match/menu SFX,0.42,vorbis,1,48000,-1.2,-21.1,8521
+bump_1.ogg,bump,match/menu SFX,0.42,vorbis,1,48000,-2.8,-19.9,7991
+bump_10.ogg,bump,match/menu SFX,1.0,vorbis,1,44100,-1.1,-22.9,12862
+bump_11.ogg,bump,match/menu SFX,0.526,vorbis,1,44100,-1.4,-22.6,9072
+bump_12.ogg,bump,match/menu SFX,0.42,vorbis,1,48000,-3.2,-20.4,8124
+bump_13.ogg,bump,match/menu SFX,0.42,vorbis,1,48000,-5.2,-20.2,8052
+bump_2.ogg,bump,match/menu SFX,0.42,vorbis,1,48000,-1.7,-19.1,8156
+bump_3.ogg,bump,match/menu SFX,0.42,vorbis,1,48000,-3.8,-20.1,8018
+bump_4.ogg,bump,match/menu SFX,0.42,vorbis,1,48000,-1.1,-20.6,8048
+bump_5.ogg,bump,match/menu SFX,0.42,vorbis,1,48000,-1.2,-19.3,8198
+bump_6.ogg,bump,match/menu SFX,0.342,vorbis,1,44100,-1.0,-20.5,7183
+bump_7.ogg,bump,match/menu SFX,0.417,vorbis,1,44100,-2.1,-18.3,7945
+bump_8.ogg,bump,match/menu SFX,0.362,vorbis,1,44100,-1.1,-20.6,7516
+bump_9.ogg,bump,match/menu SFX,0.355,vorbis,1,44100,-1.3,-20.6,7424
+burn_scream_0.ogg,burn_scream,match/menu SFX,2.4,vorbis,1,44100,-1.7,-11.3,29216
+burn_scream_1.ogg,burn_scream,match/menu SFX,2.3,vorbis,1,44100,-1.6,-14.4,27543
+burn_scream_2.ogg,burn_scream,match/menu SFX,1.894,vorbis,1,44100,-2.4,-18.4,22224
+burn_scream_3.ogg,burn_scream,match/menu SFX,2.2,vorbis,1,44100,-1.6,-19.2,25552
+burn_scream_4.ogg,burn_scream,match/menu SFX,2.598,vorbis,1,44100,-2.3,-15.9,29492
+burn_scream_5.ogg,burn_scream,match/menu SFX,4.699,vorbis,1,44100,-2.2,-22.1,43360
+commentary/excalibur_bed_of_nails.ogg,excalibur_bed_of_nails,commentary,3.085,vorbis,1,48000,-1.4,-14.1,37899
+commentary/excalibur_body_kicks.ogg,excalibur_body_kicks,commentary,3.555,vorbis,1,48000,-1.2,-14.7,45206
+commentary/excalibur_cody_career.ogg,excalibur_cody_career,commentary,4.3,vorbis,1,48000,-1.2,-13.7,51068
+commentary/excalibur_cody_cutter.ogg,excalibur_cody_cutter,commentary,3.187,vorbis,1,48000,-1.4,-14.3,38507
+commentary/excalibur_cody_figure_four.ogg,excalibur_cody_figure_four,commentary,10.083,vorbis,1,48000,-1.3,-14.0,116482
+commentary/excalibur_comeback.ogg,excalibur_comeback,commentary,3.216,vorbis,1,48000,-1.3,-15.1,39049
+commentary/excalibur_coolest_job.ogg,excalibur_coolest_job,commentary,5.8,vorbis,1,48000,-1.3,-14.0,67363
+commentary/excalibur_crowd.ogg,excalibur_crowd,commentary,4.0,vorbis,1,48000,-1.3,-14.2,47918
+commentary/excalibur_finish.ogg,excalibur_finish,commentary,3.033,vorbis,1,48000,-1.1,-14.8,37220
+commentary/excalibur_kenny_resume.ogg,excalibur_kenny_resume,commentary,9.6,vorbis,1,48000,-1.2,-14.1,110887
+commentary/excalibur_kickout_one_seven_eighths.ogg,excalibur_kickout_one_seven_eighths,commentary,4.6,vorbis,1,48000,-1.2,-14.8,53360
+commentary/excalibur_on_fire.ogg,excalibur_on_fire,commentary,3.736,vorbis,1,48000,-1.2,-15.2,43337
+commentary/excalibur_restore_order.ogg,excalibur_restore_order,commentary,2.142,vorbis,1,48000,-2.1,-16.4,26637
+commentary/excalibur_signoff.ogg,excalibur_signoff,commentary,4.7,vorbis,1,48000,-1.2,-14.8,54716
+commentary/excalibur_strikes.ogg,excalibur_strikes,commentary,2.9,vorbis,1,48000,-1.8,-18.8,35547
+commentary/excalibur_superman_punch.ogg,excalibur_superman_punch,commentary,2.952,vorbis,1,48000,-1.6,-19.3,35021
+commentary/excalibur_thank_aubrey.ogg,excalibur_thank_aubrey,commentary,5.721,vorbis,1,48000,-1.2,-15.5,68604
+commentary/excalibur_tope_suicida.ogg,excalibur_tope_suicida,commentary,2.769,vorbis,1,48000,-1.6,-18.7,32632
+commentary/excalibur_two_count.ogg,excalibur_two_count,commentary,4.4,vorbis,1,48000,-1.3,-14.3,54140
+commentary/excalibur_unbelievable.ogg,excalibur_unbelievable,commentary,3.137,vorbis,1,48000,-1.2,-13.6,37361
+commentary/excalibur_wednesday.ogg,excalibur_wednesday,commentary,4.0,vorbis,1,48000,-1.3,-14.3,46691
+commentary/tony_american_nightmare_blood.ogg,tony_american_nightmare_blood,commentary,5.878,vorbis,1,48000,-0.9,-16.1,55778
+commentary/tony_barbed_wire_chair.ogg,tony_barbed_wire_chair,commentary,7.4,vorbis,1,48000,-1.2,-14.3,86672
+commentary/tony_blood_intensity.ogg,tony_blood_intensity,commentary,3.396,vorbis,1,48000,-0.5,-13.6,35356
+commentary/tony_carnage.ogg,tony_carnage,commentary,2.064,vorbis,1,48000,-0.3,-14.7,21169
+commentary/tony_cody_return.ogg,tony_cody_return,commentary,9.0,vorbis,1,192000,-1.3,-14.6,128975
+commentary/tony_crowd_up.ogg,tony_crowd_up,commentary,2.351,vorbis,1,48000,-1.2,-14.6,29692
+commentary/tony_danger_warning.ogg,tony_danger_warning,commentary,2.064,vorbis,1,48000,-1.4,-14.9,26323
+commentary/tony_despicable.ogg,tony_despicable,commentary,4.702,vorbis,1,48000,-0.6,-16.0,45540
+commentary/tony_dramatic_kickout.ogg,tony_dramatic_kickout,commentary,4.624,vorbis,1,48000,-0.1,-11.6,45471
+commentary/tony_enda_easter_egg.ogg,tony_enda_easter_egg,commentary,3.555,vorbis,1,48000,-1.2,-13.7,43983
+commentary/tony_gunshot.ogg,tony_gunshot,commentary,2.847,vorbis,1,192000,-1.3,-13.4,44360
+commentary/tony_have_you_no_decency.ogg,tony_have_you_no_decency,commentary,2.116,vorbis,1,48000,-0.5,-14.0,22244
+commentary/tony_kenny_focus.ogg,tony_kenny_focus,commentary,15.1,vorbis,1,48000,-1.2,-14.2,181807
+commentary/tony_love_this_business.ogg,tony_love_this_business,commentary,2.664,vorbis,1,48000,-1.4,-15.2,32787
+commentary/tony_momentum_shift.ogg,tony_momentum_shift,commentary,2.247,vorbis,1,48000,-1.4,-15.5,30013
+commentary/tony_otc_spear.ogg,tony_otc_spear,commentary,3.03,vorbis,1,48000,-0.4,-12.9,30849
+commentary/tony_pinfall_win.ogg,tony_pinfall_win,commentary,4.807,vorbis,1,48000,-0.5,-12.8,46569
+commentary/tony_roman_heel.ogg,tony_roman_heel,commentary,2.377,vorbis,1,48000,-1.6,-14.8,30343
+commentary/tony_roman_record.ogg,tony_roman_record,commentary,8.9,vorbis,1,192000,-1.3,-15.0,126605
+commentary/tony_roman_spear.ogg,tony_roman_spear,commentary,2.351,vorbis,1,48000,-1.4,-14.3,29380
+commentary/tony_sick_of_this_guy.ogg,tony_sick_of_this_guy,commentary,2.351,vorbis,1,48000,-0.1,-15.7,24298
+commentary/tony_sneaky_heel_easter_egg.ogg,tony_sneaky_heel_easter_egg,commentary,10.6,vorbis,1,48000,-1.2,-14.4,128647
+commentary/tony_speechless.ogg,tony_speechless,commentary,3.631,vorbis,1,48000,-0.8,-15.7,36105
+commentary/tony_submission.ogg,tony_submission,commentary,3.451,vorbis,1,48000,-1.1,-13.6,42762
+commentary/tony_tension.ogg,tony_tension,commentary,2.534,vorbis,1,48000,-1.4,-15.5,32065
+commentary/tony_title_match.ogg,tony_title_match,commentary,3.634,vorbis,1,48000,-0.9,-14.0,44409
+commentary/tony_watch_out_behind.ogg,tony_watch_out_behind,commentary,2.299,vorbis,1,48000,-0.6,-12.6,23818
+commentary/tony_welcome.ogg,tony_welcome,commentary,12.0,vorbis,1,48000,-1.1,-14.2,143454
+commentary/tony_what_a_night.ogg,tony_what_a_night,commentary,3.555,vorbis,1,48000,-1.2,-13.4,44119
+count_slap_0.ogg,count_slap,match/menu SFX,0.259,vorbis,1,44100,-9.0,-21.6,6482
+count_slap_1.ogg,count_slap,match/menu SFX,0.267,vorbis,1,44100,-7.8,-21.3,6680
+count_slap_2.ogg,count_slap,match/menu SFX,0.267,vorbis,1,44100,-5.9,-21.1,6593
+crowd_bed.ogg,crowd_bed,match/menu SFX,53.0,vorbis,2,44100,-4.9,-19.5,860622
+crowd_boo.ogg,crowd_boo,match/menu SFX,24.5,vorbis,2,44100,-3.8,-19.5,355581
+crowd_cheer.ogg,crowd_cheer,match/menu SFX,21.5,vorbis,2,44100,-4.6,-19.4,406734
+crowd_cody_chant.ogg,crowd_cody_chant,match/menu SFX,35.7,vorbis,2,192000,-7.3,-24.1,792834
+crowd_finish.ogg,crowd_finish,match/menu SFX,11.13,vorbis,2,44100,-1.8,-20.6,197703
+crowd_fu_roman_chant.ogg,crowd_fu_roman_chant,match/menu SFX,11.74,vorbis,2,48000,-8.7,-23.6,121853
+crowd_ooh_0.ogg,crowd_ooh,match/menu SFX,1.39,vorbis,2,44100,-3.7,-18.4,20211
+crowd_ooh_1.ogg,crowd_ooh,match/menu SFX,1.81,vorbis,2,44100,-2.5,-19.0,25380
+crowd_ooh_2.ogg,crowd_ooh,match/menu SFX,1.49,vorbis,2,44100,-5.3,-18.9,21444
+crowd_ooh_3.ogg,crowd_ooh,match/menu SFX,1.35,vorbis,2,44100,-5.0,-19.2,19940
+crowd_otc_chant.ogg,crowd_otc_chant,match/menu SFX,6.783,vorbis,2,48000,-8.5,-24.0,122238
+crowd_pop_0.ogg,crowd_pop,match/menu SFX,5.177,vorbis,2,44100,-3.6,-19.2,89393
+crowd_pop_1.ogg,crowd_pop,match/menu SFX,5.806,vorbis,2,44100,-3.6,-19.9,97488
+crowd_pop_2.ogg,crowd_pop,match/menu SFX,5.412,vorbis,2,44100,-2.9,-19.2,96857
+crowd_pop_3.ogg,crowd_pop,match/menu SFX,7.398,vorbis,2,44100,-4.4,-20.3,126590
+crowd_pop_4.ogg,crowd_pop,match/menu SFX,11.192,vorbis,2,44100,-3.5,-19.2,193290
+crowd_roar.ogg,crowd_roar,match/menu SFX,29.0,vorbis,2,44100,-1.7,-21.2,504183
+crowd_swell.ogg,crowd_swell,match/menu SFX,43.0,vorbis,2,44100,-4.3,-19.7,777109
+crowd_this_is_awesome_chant.ogg,crowd_this_is_awesome_chant,match/menu SFX,16.744,vorbis,2,48000,-9.0,-23.9,192079
+desk_break_0.ogg,desk_break,match/menu SFX,2.234,vorbis,2,44100,-0.9,-13.1,51777
+desk_break_1.ogg,desk_break,match/menu SFX,2.136,vorbis,2,44100,-0.9,-14.2,54183
+desk_crash_0.ogg,desk_crash,match/menu SFX,0.906,vorbis,1,44100,-0.9,-20.7,14407
+glass_break_0.ogg,glass_break,match/menu SFX,1.359,vorbis,2,44100,-1.0,-13.6,35262
+glass_break_1.ogg,glass_break,match/menu SFX,1.309,vorbis,2,44100,-0.8,-15.5,35455
+glass_break_2.ogg,glass_break,match/menu SFX,1.806,vorbis,2,44100,-0.8,-12.0,44493
+groan_0.ogg,groan,match/menu SFX,0.6,vorbis,1,44100,-3.8,-18.2,9916
+groan_1.ogg,groan,match/menu SFX,1.0,vorbis,1,44100,-1.6,-18.7,13304
+groan_2.ogg,groan,match/menu SFX,0.92,vorbis,1,44100,-1.8,-18.4,12348
+groan_3.ogg,groan,match/menu SFX,0.55,vorbis,1,44100,-2.8,-18.3,8126
+groan_4.ogg,groan,match/menu SFX,0.6,vorbis,1,44100,-5.2,-18.5,8836
+grunt_heavy_0.ogg,grunt_heavy,match/menu SFX,0.547,vorbis,1,44100,-5.6,-17.2,9603
+grunt_heavy_1.ogg,grunt_heavy,match/menu SFX,0.379,vorbis,1,44100,-3.6,-17.7,7607
+grunt_heavy_2.ogg,grunt_heavy,match/menu SFX,0.364,vorbis,1,44100,-1.6,-17.6,7662
+grunt_heavy_3.ogg,grunt_heavy,match/menu SFX,0.391,vorbis,1,44100,-3.2,-17.5,7450
+grunt_heavy_4.ogg,grunt_heavy,match/menu SFX,0.51,vorbis,1,44100,-5.2,-18.0,9332
+grunt_heavy_5.ogg,grunt_heavy,match/menu SFX,0.35,vorbis,1,44100,-2.6,-17.5,6842
+grunt_heavy_6.ogg,grunt_heavy,match/menu SFX,0.28,vorbis,1,44100,-6.1,-17.7,7327
+grunt_light_0.ogg,grunt_light,match/menu SFX,0.27,vorbis,1,44100,-8.4,-20.5,6461
+grunt_light_1.ogg,grunt_light,match/menu SFX,0.41,vorbis,1,44100,-9.7,-20.9,7797
+grunt_light_2.ogg,grunt_light,match/menu SFX,0.39,vorbis,1,44100,-8.8,-21.0,7545
+grunt_light_3.ogg,grunt_light,match/menu SFX,0.2,vorbis,1,44100,-9.4,-20.5,5913
+grunt_light_4.ogg,grunt_light,match/menu SFX,0.22,vorbis,1,44100,-8.5,-20.0,6141
+grunt_light_5.ogg,grunt_light,match/menu SFX,0.22,vorbis,1,44100,-7.8,-21.6,6215
+hit_can_0.ogg,hit_can,match/menu SFX,1.2,vorbis,1,44100,-2.0,-18.8,15678
+hit_chair_0.ogg,hit_chair,match/menu SFX,0.471,vorbis,1,44100,-2.3,-24.7,9298
+hit_chair_1.ogg,hit_chair,match/menu SFX,0.88,vorbis,1,44100,-2.3,-23.9,13327
+hit_chair_2.ogg,hit_chair,match/menu SFX,0.781,vorbis,1,44100,-6.4,-24.6,11467
+hit_chair_3.ogg,hit_chair,match/menu SFX,0.773,vorbis,1,44100,-2.6,-25.4,11386
+hit_chair_4.ogg,hit_chair,match/menu SFX,0.777,vorbis,1,44100,-8.4,-26.1,11537
+hit_chop_0.ogg,hit_chop,match/menu SFX,0.249,vorbis,1,44100,-3.2,-26.0,6499
+hit_chop_1.ogg,hit_chop,match/menu SFX,0.25,vorbis,1,44100,-2.1,-27.8,6726
+hit_chop_2.ogg,hit_chop,match/menu SFX,0.249,vorbis,1,44100,-2.7,-25.8,6509
+hit_forearm_0.ogg,hit_forearm,match/menu SFX,0.161,vorbis,1,44100,-1.1,-22.5,5438
+hit_forearm_1.ogg,hit_forearm,match/menu SFX,0.16,vorbis,1,44100,-1.2,-20.8,5529
+hit_forearm_2.ogg,hit_forearm,match/menu SFX,0.16,vorbis,1,44100,-1.3,-22.9,5458
+hit_glass_0.ogg,hit_glass,match/menu SFX,0.977,vorbis,1,44100,-2.0,-25.3,14476
+hit_glass_1.ogg,hit_glass,match/menu SFX,0.991,vorbis,1,44100,-3.0,-24.8,14041
+hit_glass_2.ogg,hit_glass,match/menu SFX,0.833,vorbis,1,44100,-1.9,-23.9,13286
+hit_kendo_0.ogg,hit_kendo,match/menu SFX,0.199,vorbis,1,44100,-2.1,-20.1,6153
+hit_kendo_1.ogg,hit_kendo,match/menu SFX,0.199,vorbis,1,44100,-2.3,-21.7,6074
+hit_kick_0.ogg,hit_kick,match/menu SFX,0.276,vorbis,1,44100,-0.6,-21.1,5685
+hit_kick_1.ogg,hit_kick,match/menu SFX,0.274,vorbis,1,44100,-0.6,-19.9,5839
+hit_kick_2.ogg,hit_kick,match/menu SFX,0.143,vorbis,1,44100,-1.3,-18.6,5376
+hit_ladder_0.ogg,hit_ladder,match/menu SFX,1.01,vorbis,1,44100,-1.8,-21.2,13115
+hit_ladder_1.ogg,hit_ladder,match/menu SFX,1.009,vorbis,1,44100,-2.0,-23.0,13149
+hit_metal_0.ogg,hit_metal,match/menu SFX,0.986,vorbis,1,44100,-4.2,-27.0,13115
+hit_metal_1.ogg,hit_metal,match/menu SFX,0.979,vorbis,1,44100,-4.1,-26.2,12852
+hit_metal_2.ogg,hit_metal,match/menu SFX,0.915,vorbis,1,44100,-3.5,-26.2,12479
+hit_punch_0.ogg,hit_punch,match/menu SFX,0.156,vorbis,1,44100,-2.2,-24.0,5360
+hit_punch_1.ogg,hit_punch,match/menu SFX,0.229,vorbis,1,44100,-1.2,-25.3,5526
+hit_punch_2.ogg,hit_punch,match/menu SFX,0.166,vorbis,1,44100,-1.5,-23.9,5378
+hit_punch_3.ogg,hit_punch,match/menu SFX,0.125,vorbis,1,44100,-1.3,-22.7,5208
+hit_punch_4.ogg,hit_punch,match/menu SFX,0.128,vorbis,1,44100,-1.4,-23.6,5317
+hit_punch_5.ogg,hit_punch,match/menu SFX,0.161,vorbis,1,44100,-1.4,-23.5,5383
+hit_sledge_0.ogg,hit_sledge,match/menu SFX,0.155,vorbis,1,44100,-2.0,-19.8,5557
+hit_sledge_1.ogg,hit_sledge,match/menu SFX,0.18,vorbis,1,44100,-2.3,-17.3,5985
+hit_sledge_2.ogg,hit_sledge,match/menu SFX,0.155,vorbis,1,44100,-2.5,-19.4,5774
+hit_wood_0.ogg,hit_wood,match/menu SFX,0.352,vorbis,1,44100,-1.9,-18.9,7078
+hit_wood_1.ogg,hit_wood,match/menu SFX,0.31,vorbis,1,44100,-1.9,-18.5,6678
+hit_wood_2.ogg,hit_wood,match/menu SFX,0.308,vorbis,1,44100,-1.9,-18.0,6152
+music/cell_lowering.ogg,cell_lowering,music,44.664,vorbis,2,48000,-0.2,-14.8,795249
+music/cody_entrance.ogg,cody_entrance,music,218.295,vorbis,2,44100,-3.0,-14.8,4165711
+music/kenny_entrance.ogg,kenny_entrance,music,201.216,vorbis,2,44100,-1.1,-14.9,4023482
+music/roman_entrance.ogg,roman_entrance,music,214.715,vorbis,2,44100,-1.5,-19.4,4386561
+music/title_theme.ogg,title_theme,music,209.351,vorbis,2,44100,0.0,-8.0,4697240
+pyro_bang.ogg,pyro_bang,match/menu SFX,1.296,vorbis,2,44100,-5.9,-27.4,18257
+pyro_boom.ogg,pyro_boom,match/menu SFX,2.713,vorbis,2,44100,-1.4,-22.8,32204
+table_break_0.ogg,table_break,match/menu SFX,1.441,vorbis,2,44100,-0.9,-14.6,41221
+table_break_1.ogg,table_break,match/menu SFX,1.663,vorbis,2,44100,-0.9,-14.3,42703
+table_break_2.ogg,table_break,match/menu SFX,1.556,vorbis,2,44100,-1.0,-15.0,46674
+table_crack_0.ogg,table_crack,match/menu SFX,0.496,vorbis,1,44100,-1.1,-14.3,8960
+table_crack_1.ogg,table_crack,match/menu SFX,0.486,vorbis,1,44100,-1.3,-21.3,8908
+table_crack_2.ogg,table_crack,match/menu SFX,0.986,vorbis,1,44100,-0.8,-20.2,15609
+ui_back.ogg,ui_back,match/menu SFX,0.059,vorbis,1,44100,-4.0,-20.4,4958
+ui_move.ogg,ui_move,match/menu SFX,0.04,vorbis,1,44100,-4.0,-20.2,4500
+ui_select.ogg,ui_select,match/menu SFX,0.52,vorbis,1,44100,-4.2,-17.7,7336
+whoosh.ogg,whoosh,match/menu SFX,0.351,vorbis,2,44100,-3.0,-23.7,10609
+wind_0.ogg,wind,match/menu SFX,0.65,vorbis,1,44100,-6.4,-22.9,9595
+wind_1.ogg,wind,match/menu SFX,0.55,vorbis,1,44100,-4.4,-24.2,8609
+wind_2.ogg,wind,match/menu SFX,0.7,vorbis,1,44100,-1.6,-23.1,9984
+wind_3.ogg,wind,match/menu SFX,0.6,vorbis,1,44100,-2.4,-22.5,10003
+yell_0.ogg,yell,match/menu SFX,0.492,vorbis,1,44100,-1.0,-13.1,8604
+yell_1.ogg,yell,match/menu SFX,0.56,vorbis,1,44100,-0.3,-11.8,9192
+yell_2.ogg,yell,match/menu SFX,0.589,vorbis,1,44100,0.0,-10.7,9544
+yell_3.ogg,yell,match/menu SFX,0.54,vorbis,1,44100,-0.0,-11.9,9037
